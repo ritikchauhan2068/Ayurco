@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+@theme {
+  --color-forest-950: #0a1f16;
+  --color-forest-900: #112f22;
+  --color-forest-800: #1a4731;
+  --color-forest-700: #245b40;
+  --color-botanical-600: #356d4f;
+  --color-botanical-500: #4a785d;
+  --color-ivory-50: #fcfaf4;
+  --color-ivory-100: #f7f1e3;
+  --color-ivory-200: #eee4ce;
+  --color-gold-300: #e7cf91;
+  --color-gold-400: #d4b263;
+  --color-gold-500: #c49a45;
+  --color-gold-600: #a1792c;
+  --color-ink-900: #16201a;
+  --color-ink-700: #38463d;
+  --color-ink-500: #5a695f;
+
+  --font-serif: var(--font-playfair), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #fcfaf4;
+    color: #16201a;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #fcfaf4;
+    color: #16201a;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: var(--font-serif);
+  }
+}
+
+/* Subtle botanical paper grain without heavy SVG filters */
+.bg-ivory-linen {
+  background-color: #fcfaf4;
+  background-image:
+    radial-gradient(rgba(26, 71, 49, 0.035) 1px, transparent 0),
+    radial-gradient(rgba(196, 154, 69, 0.04) 1px, transparent 0);
+  background-size: 32px 32px;
+  background-position: 0 0, 16px 16px;
+}
+
+.bg-forest-velvet {
+  background-color: #112f22;
+  background-image: radial-gradient(
+    ellipse 80% 60% at 50% 0%,
+    rgba(53, 109, 79, 0.28),
+    transparent 70%
+  );
+}
+
+/* Marquee animation using GPU transform only */
+@keyframes ayur-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-ayur-marquee {
+  animation: ayur-marquee 40s linear infinite;
+  will-change: transform;
+}
+
+.animate-ayur-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Subtle 3D perspective stage for product cards */
+.product-stage-perspective {
+  perspective: 1000px;
+}
+
+.product-card-3d {
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.product-card-3d:hover {
+  transform: translateY(-6px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-ayur-marquee {
+    animation: none;
+  }
+  .product-card-3d,
+  .product-card-3d:hover {
+    transition: none;
+    transform: none;
+  }
+}

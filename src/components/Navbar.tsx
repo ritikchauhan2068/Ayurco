@@ -1,0 +1,189 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Menu, MessageCircle, Phone, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { COMPANY_INFO, buildWhatsAppUrl } from "@/data/company";
+
+const NAV_LINKS = [
+  { href: "/", label: "Home" },
+  { href: "/about", label: "About Us" },
+  { href: "/products", label: "Products" },
+  { href: "/contact", label: "Contact Us" },
+];
+
+export function Navbar() {
+  const pathname = usePathname();
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  return (
+    <header
+      className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${
+        scrolled || mobileOpen
+          ? "bg-ivory-50/96 text-ink-900 backdrop-blur-md border-b border-forest-800/12 shadow-sm"
+          : "bg-ivory-50/82 text-ink-900 backdrop-blur-md border-b border-forest-800/10"
+      }`}
+    >
+      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <Link
+          href="/"
+          className="flex items-center gap-3 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-500"
+          aria-label="Ayurco Pharma Home"
+        >
+          <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full border border-gold-500/60 bg-ivory-50 p-0.5 shadow-sm">
+            <Image
+              src="/images/brand/logo.webp"
+              alt="Ayurco Pharma Logo"
+              fill
+              sizes="44px"
+              className="rounded-full object-cover"
+              priority
+            />
+          </div>
+          <div className="leading-tight">
+            <span className="block font-serif text-lg font-semibold tracking-wide text-forest-950 sm:text-xl">
+              Ayurco Pharma
+            </span>
+            <span className="block text-[11px] font-medium uppercase tracking-[0.18em] text-gold-600">
+              Since 1995 · Ayurveda
+            </span>
+          </div>
+        </Link>
+
+        {/* Desktop navigation — always stays visible across all scroll positions */}
+        <nav aria-label="Primary navigation" className="hidden items-center gap-8 md:flex">
+          {NAV_LINKS.map((item) => {
+            const active =
+              item.href === "/"
+                ? pathname === "/"
+                : pathname.startsWith(item.href);
+
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={`relative py-2 text-sm font-medium tracking-wide transition-colors ${
+                  active
+                    ? "text-forest-900 font-semibold"
+                    : "text-ink-700 hover:text-forest-800"
+                }`}
+              >
+                {item.label}
+                {active && (
+                  <span className="absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-forest-800" />
+                )}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="hidden items-center gap-3 md:flex">
+          <a
+            href={`tel:${COMPANY_INFO.primaryPhoneRaw}`}
+            className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold tracking-wide text-forest-900 transition-colors hover:text-forest-700"
+          >
+            <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{COMPANY_INFO.primaryPhone}</span>
+          </a>
+          <a
+            href={buildWhatsAppUrl({ topic: "general" })}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-full bg-forest-800 px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-ivory-50 shadow-sm transition-all hover:bg-forest-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-500"
+          >
+            <MessageCircle className="h-3.5 w-3.5 text-gold-300" aria-hidden="true" />
+            <span>WhatsApp</span>
+          </a>
+        </div>
+
+        {/* Mobile menu trigger */}
+        <button
+          type="button"
+          onClick={() => setMobileOpen((prev) => !prev)}
+          aria-expanded={mobileOpen}
+          aria-controls="mobile-nav-drawer"
+          aria-label={mobileOpen ? "Close menu" : "Open menu"}
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-forest-800/15 text-forest-900 transition-colors hover:bg-ivory-200/70 md:hidden"
+        >
+          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        </button>
+      </div>
+
+      {/* Mobile Drawer */}
+      {mobileOpen && (
+        <div
+          id="mobile-nav-drawer"
+          className="border-t border-forest-800/10 bg-ivory-50 px-4 pb-6 pt-4 text-ink-900 shadow-xl md:hidden"
+        >
+          <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
+            {NAV_LINKS.map((item) => {
+              const active =
+                item.href === "/"
+                  ? pathname === "/"
+                  : pathname.startsWith(item.href);
+
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  className={`flex min-h-[44px] items-center justify-between rounded-xl px-4 py-2.5 text-base font-medium transition-colors ${
+                    active
+                      ? "bg-forest-800 text-ivory-50"
+                      : "text-ink-900 hover:bg-ivory-200"
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  {active && (
+                    <span className="h-2 w-2 rounded-full bg-gold-400" />
+                  )}
+                </Link>
+              );
+            })}
+          </nav>
+          <div className="mt-4 grid grid-cols-2 gap-3 border-t border-forest-800/10 pt-4">
+            <a
+              href={`tel:${COMPANY_INFO.primaryPhoneRaw}`}
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-forest-800/20 bg-ivory-100 px-3 py-2.5 text-sm font-semibold text-forest-900"
+            >
+              <Phone className="h-4 w-4" aria-hidden="true" />
+              <span>Call Us</span>
+            </a>
+            <a
+              href={buildWhatsAppUrl({ topic: "general" })}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-forest-800 px-3 py-2.5 text-sm font-semibold text-ivory-50"
+            >
+              <MessageCircle className="h-4 w-4 text-gold-300" aria-hidden="true" />
+              <span>WhatsApp</span>
+            </a>
+          </div>
+        </div>
+      )}
+    </header>
+  );
+}
