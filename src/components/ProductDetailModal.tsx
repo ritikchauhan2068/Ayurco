@@ -16,9 +16,11 @@ export function ProductDetailModal({
   onClose,
 }: ProductDetailModalProps) {
   const [showSecondary, setShowSecondary] = useState(false);
+  const [quantityKg, setQuantityKg] = useState<string>("5");
 
   useEffect(() => {
     setShowSecondary(false);
+    setQuantityKg("5");
   }, [product]);
 
   useEffect(() => {
@@ -32,6 +34,9 @@ export function ProductDetailModal({
 
   if (!product) return null;
 
+  const parsedQty = Number(quantityKg);
+  const effectiveQty =
+    Number.isFinite(parsedQty) && parsedQty >= 5 ? String(parsedQty) : "5";
   const primarySrc = getProductImage(product);
   const activeSrc =
     showSecondary && product.secondaryImage
@@ -63,7 +68,7 @@ export function ProductDetailModal({
           <div className="relative aspect-square w-full bg-ivory-100">
             <Image
               src={activeSrc}
-              alt={`${product.name} — Ayurco Pharma`}
+              alt={`${product.name} — Ayurco Pharma Bulk Wholesale`}
               fill
               sizes="(max-width: 768px) 100vw, 400px"
               className="object-cover"
@@ -90,7 +95,7 @@ export function ProductDetailModal({
                       : "bg-ivory-50/90 text-forest-900"
                   }`}
                 >
-                  10 Tablets Pack
+                  Bulk / Pack View
                 </button>
               </div>
             )}
@@ -126,37 +131,88 @@ export function ProductDetailModal({
                 {product.verifiedNote}
               </p>
 
-              <div className="space-y-2.5 rounded-2xl border border-forest-800/10 bg-ivory-100/70 p-4 text-xs text-ink-700">
+              <div className="space-y-2 rounded-2xl border border-forest-800/12 bg-ivory-100/80 p-4 text-xs text-ink-700">
+                <div className="flex items-center gap-2">
+                  <Package
+                    className="h-4 w-4 shrink-0 text-forest-800"
+                    aria-hidden="true"
+                  />
+                  <span>
+                    <strong>B2B Minimum Order:</strong> 5 kg minimum ·{" "}
+                    <strong className="text-forest-900">No Maximum Limit</strong>
+                  </span>
+                </div>
                 {product.packSize && (
-                  <div className="flex items-center gap-2">
-                    <Package
-                      className="h-4 w-4 text-forest-800"
-                      aria-hidden="true"
-                    />
-                    <span>
-                      <strong>Verified Pack Size:</strong> {product.packSize}
-                    </span>
-                  </div>
+                  <p className="pl-6 text-ink-600">
+                    <strong>Packaging Formats:</strong> 5 kg+ foil pouches, 25 kg /
+                    50 kg HDPE drums &amp; {product.packSize} bulk cartons.
+                  </p>
                 )}
                 <div className="flex items-center gap-2">
                   <ShieldCheck
-                    className="h-4 w-4 text-forest-800"
+                    className="h-4 w-4 shrink-0 text-forest-800"
                     aria-hidden="true"
                   />
                   <span>
                     Prepared following classical Shastrokt Ayurveda under
-                    qualified supervision.
+                    qualified Vaidya supervision.
                   </span>
+                </div>
+              </div>
+
+              {/* Bulk Quantity Selector */}
+              <div className="space-y-2 rounded-2xl border border-gold-500/35 bg-white p-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <label
+                    htmlFor="modal-qty-kg"
+                    className="text-[11px] font-semibold uppercase tracking-wider text-forest-950"
+                  >
+                    Order Quantity (kg · Min 5 kg)
+                  </label>
+                  <span className="text-[11px] font-medium text-gold-600">
+                    Unlimited capacity
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    id="modal-qty-kg"
+                    type="number"
+                    min={5}
+                    step="1"
+                    value={quantityKg}
+                    onChange={(e) => setQuantityKg(e.target.value)}
+                    onBlur={() => {
+                      if (!Number.isFinite(Number(quantityKg)) || Number(quantityKg) < 5) {
+                        setQuantityKg("5");
+                      }
+                    }}
+                    className="w-24 rounded-lg border border-forest-800/20 bg-ivory-50 px-3 py-1.5 text-sm font-semibold text-forest-950 tabular-nums focus:border-forest-800 focus:outline-none focus:ring-2 focus:ring-gold-400/50"
+                  />
+                  {[5, 25, 100, 500].map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => setQuantityKg(String(preset))}
+                      className={`rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition-colors ${
+                        Number(quantityKg) === preset
+                          ? "bg-forest-900 text-ivory-50"
+                          : "border border-forest-800/15 bg-ivory-50 text-forest-900 hover:bg-ivory-200"
+                      }`}
+                    >
+                      {preset} kg
+                    </button>
+                  ))}
                 </div>
               </div>
             </div>
 
-            <div className="mt-6 space-y-2.5">
+            <div className="mt-5 space-y-2.5">
               <a
                 href={buildWhatsAppUrl({
-                  topic: "product",
+                  topic: "bulk",
                   productName: product.name,
                   categoryName: product.subcategoryName ?? product.categoryName,
+                  quantityKg: effectiveQty,
                 })}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -166,7 +222,7 @@ export function ProductDetailModal({
                   className="h-4 w-4 text-gold-300"
                   aria-hidden="true"
                 />
-                <span>Enquire on WhatsApp</span>
+                <span>Get Bulk Quote ({effectiveQty} kg)</span>
               </a>
               <div className="grid grid-cols-2 gap-2">
                 <a
@@ -175,30 +231,32 @@ export function ProductDetailModal({
                     productName: product.name,
                     categoryName:
                       product.subcategoryName ?? product.categoryName,
+                    quantityKg: effectiveQty,
                   })}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex min-h-[40px] items-center justify-center rounded-xl border border-forest-800/20 bg-white px-3 py-2 text-xs font-semibold text-forest-900 hover:bg-ivory-100"
                 >
-                  Request Pricing
+                  Per-Kg Rate Sheet
                 </a>
                 <a
                   href={buildWhatsAppUrl({
-                    topic: "bulk",
+                    topic: "availability",
                     productName: product.name,
                     categoryName:
                       product.subcategoryName ?? product.categoryName,
+                    quantityKg: effectiveQty,
                   })}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex min-h-[40px] items-center justify-center rounded-xl border border-forest-800/20 bg-white px-3 py-2 text-xs font-semibold text-forest-900 hover:bg-ivory-100"
                 >
-                  Bulk Order Enquiry
+                  Batch Dispatch Check
                 </a>
               </div>
               <p className="text-center text-[11px] text-ink-500">
-                Direct WhatsApp enquiry connects you with our Hathras team for
-                availability, pricing, and guidance.
+                Direct B2B wholesale desk in Hathras · 5 kg minimum order, no
+                upper quantity ceiling.
               </p>
             </div>
           </div>

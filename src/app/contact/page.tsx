@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
 import { ContactSection } from "@/components/ContactSection";
+import { B2B_CORE_KEYWORDS } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Contact Us | Ayurco Pharma — Hathras, Uttar Pradesh",
+  title: "B2B Bulk Orders & Wholesale Desk | Ayurco Pharma — Hathras, UP",
   description:
-    "Contact Ayurco Pharma at Nagla Sardar, Kachaura, Hathras (UP - 204211). Call +91 8433494225 or enquire via WhatsApp for Ayurvedic product details, pricing, and bulk orders.",
+    "Contact Ayurco Pharma's B2B wholesale desk in Hathras (UP - 204211) for bulk orders starting at 5 kg with no upper limit, per-kg rate sheets, and third-party contract manufacturing.",
+  keywords: B2B_CORE_KEYWORDS,
+  alternates: {
+    canonical: "/contact/",
+  },
 };
 
 export default function ContactPage() {

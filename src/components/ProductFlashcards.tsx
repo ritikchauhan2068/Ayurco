@@ -10,10 +10,14 @@ import {
   RotateCw,
   Sparkles,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Tilt3DCard } from "@/components/Tilt3DCard";
 import { buildWhatsAppUrl } from "@/data/company";
 import { PRODUCTS, type Product, getProductImage } from "@/data/products";
+
+const FLASHCARD_PRODUCTS: Product[] = PRODUCTS.filter(
+  (p) => Boolean(p.image) && p.featured !== false
+);
 
 interface ProductFlashcardsProps {
   onViewDetails: (product: Product) => void;
@@ -21,10 +25,7 @@ interface ProductFlashcardsProps {
 
 export function ProductFlashcards({ onViewDetails }: ProductFlashcardsProps) {
   const prefersReducedMotion = useReducedMotion();
-  const flashProducts = useMemo(
-    () => PRODUCTS.filter((p) => Boolean(p.image)),
-    []
-  );
+  const flashProducts = FLASHCARD_PRODUCTS;
 
   const [isHovered, setIsHovered] = useState(false);
   const [flippedIds, setFlippedIds] = useState<Record<string, boolean>>({});
@@ -62,7 +63,7 @@ export function ProductFlashcards({ onViewDetails }: ProductFlashcardsProps) {
       {/* Controls Bar */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <p className="text-xs font-medium uppercase tracking-[0.18em] text-ink-500">
-          Hover for 3D tilt · Tap &ldquo;Flip Card&rdquo; to inspect pack notes
+          MOQ 5 kg Minimum · No Limit · Tap &ldquo;Flip&rdquo; for bulk trade specs
         </p>
 
         <div className="flex items-center gap-2">
@@ -95,9 +96,10 @@ export function ProductFlashcards({ onViewDetails }: ProductFlashcardsProps) {
         {flashProducts.map((product, index) => {
           const isFlipped = Boolean(flippedIds[product.id]);
           const whatsappUrl = buildWhatsAppUrl({
-            topic: "product",
+            topic: "bulk",
             productName: product.name,
             categoryName: product.subcategoryName ?? product.categoryName,
+            quantityKg: "5",
           });
 
           return (
@@ -112,10 +114,14 @@ export function ProductFlashcards({ onViewDetails }: ProductFlashcardsProps) {
               <Tilt3DCard maxTilt={9} className="h-full rounded-3xl">
                 <div className="relative h-[430px] w-full [perspective:1100px]">
                   <div
-                    className="relative h-full w-full transition-transform duration-700 [transform-style:preserve-3d]"
-                    style={{
-                      transform: isFlipped ? "rotateY(180deg)" : "rotateY(0deg)",
-                    }}
+                    className={`relative h-full w-full transition-transform duration-700 ${
+                      isFlipped ? "[transform-style:preserve-3d]" : ""
+                    }`}
+                    style={
+                      isFlipped
+                        ? { transform: "rotateY(180deg)" }
+                        : undefined
+                    }
                   >
                     {/* FRONT FACE */}
                     <div className="absolute inset-0 flex flex-col overflow-hidden rounded-3xl border border-gold-500/35 bg-white shadow-md [backface-visibility:hidden]">
@@ -124,7 +130,7 @@ export function ProductFlashcards({ onViewDetails }: ProductFlashcardsProps) {
                           src={getProductImage(product)}
                           alt={`${product.name} — Ayurco Pharma`}
                           fill
-                          sizes="310px"
+                          sizes="(max-width: 640px) 90vw, 400px"
                           className="object-cover"
                         />
                         <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
@@ -138,11 +144,9 @@ export function ProductFlashcards({ onViewDetails }: ProductFlashcardsProps) {
                             </span>
                           )}
                         </div>
-                        {product.packSize && (
-                          <span className="absolute bottom-2.5 right-3 rounded-full bg-ivory-50/95 px-2.5 py-0.5 text-[10px] font-semibold text-forest-900 shadow-sm">
-                            {product.packSize}
-                          </span>
-                        )}
+                        <span className="absolute bottom-2.5 right-3 rounded-full bg-ivory-50/95 px-2.5 py-0.5 text-[10px] font-semibold text-forest-900 shadow-sm">
+                          {product.packSize ? `${product.packSize} · MOQ 5 kg+` : "MOQ 5 kg+ · No Limit"}
+                        </span>
                       </div>
 
                       <div className="flex flex-1 flex-col justify-between p-4">
@@ -185,7 +189,7 @@ export function ProductFlashcards({ onViewDetails }: ProductFlashcardsProps) {
                               className="h-3.5 w-3.5 text-gold-300"
                               aria-hidden="true"
                             />
-                            <span>WhatsApp</span>
+                            <span>Bulk Quote</span>
                           </a>
                         </div>
                       </div>
@@ -220,19 +224,19 @@ export function ProductFlashcards({ onViewDetails }: ProductFlashcardsProps) {
                         </p>
 
                         <div className="space-y-2 rounded-2xl border border-gold-400/20 bg-forest-900/70 p-3.5 text-xs text-ivory-200">
+                          <p>
+                            <strong className="text-gold-300">B2B MOQ:</strong>{" "}
+                            5 kg Minimum · No Maximum Limit
+                          </p>
                           {product.packSize && (
                             <p>
-                              <strong className="text-gold-300">Pack Size:</strong>{" "}
-                              {product.packSize}
+                              <strong className="text-gold-300">Retail &amp; Bulk:</strong>{" "}
+                              {product.packSize} / 5 kg–50 kg Bulk Packs
                             </p>
                           )}
                           <p>
                             <strong className="text-gold-300">Standard:</strong>{" "}
-                            Shastrokt Classical Preparation
-                          </p>
-                          <p>
-                            <strong className="text-gold-300">Origin:</strong>{" "}
-                            Ayurco Pharma · Est. 1995
+                            Shastrokt Classical Preparation · Est. 1995
                           </p>
                         </div>
                       </div>
@@ -245,7 +249,7 @@ export function ProductFlashcards({ onViewDetails }: ProductFlashcardsProps) {
                           className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl bg-gold-500 px-4 text-xs font-semibold uppercase tracking-wider text-forest-950 hover:bg-gold-400"
                         >
                           <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                          <span>Enquire on WhatsApp</span>
+                          <span>Get Bulk Quote (5 kg+)</span>
                         </a>
                         <button
                           type="button"

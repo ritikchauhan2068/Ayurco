@@ -30,6 +30,7 @@ export function ProductsCatalogue() {
 
   const initialCat = searchParams.get("category") as CategorySlug | null;
   const initialSub = searchParams.get("subcategory") as SubcategorySlug | null;
+  const initialQ = searchParams.get("q") ?? "";
 
   const [selectedCategory, setSelectedCategory] = useState<CategorySlug | null>(
     initialCat && CATEGORIES.some((c) => c.slug === initialCat)
@@ -42,18 +43,20 @@ export function ProductsCatalogue() {
         ? initialSub
         : null
     );
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState(initialQ);
   const [activeProduct, setActiveProduct] = useState<Product | null>(null);
 
   useEffect(() => {
     const cat = searchParams.get("category") as CategorySlug | null;
     const sub = searchParams.get("subcategory") as SubcategorySlug | null;
+    const q = searchParams.get("q") ?? "";
     setSelectedCategory(
       cat && CATEGORIES.some((c) => c.slug === cat) ? cat : null
     );
     setSelectedSubcategory(
       sub && OTHERS_SUBCATEGORIES.some((s) => s.slug === sub) ? sub : null
     );
+    setSearchQuery(q);
   }, [searchParams]);
 
   const selectCategory = (cat: CategorySlug | null) => {
@@ -128,21 +131,21 @@ export function ProductsCatalogue() {
             <div className="max-w-2xl space-y-3">
               <span className="inline-flex items-center gap-2 rounded-full border border-gold-400/35 bg-forest-900/80 px-4 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-gold-300">
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Ayurvedic Catalogue · {PRODUCTS.length} Formulations</span>
+                <span>B2B Bulk Catalogue · MOQ 5 kg+ · No Limit</span>
               </span>
               <h1 className="font-serif text-4xl font-semibold text-ivory-50 sm:text-5xl">
                 {currentSubObj
-                  ? `${currentSubObj.name} (${currentSubObj.hindiName})`
+                  ? `${currentSubObj.name} (${currentSubObj.hindiName}) — Bulk Supply`
                   : currentCatObj
-                    ? `${currentCatObj.name} (${currentCatObj.hindiName})`
-                    : "Our Product Categories"}
+                    ? `${currentCatObj.name} (${currentCatObj.hindiName}) — Bulk Supply`
+                    : "B2B Wholesale Product Catalogue"}
               </h1>
               <p className="text-sm leading-relaxed text-ivory-200/85 sm:text-base">
                 {currentSubObj
-                  ? currentSubObj.description
+                  ? `${currentSubObj.description} Available for B2B orders starting at 5 kg with no maximum limit.`
                   : currentCatObj
-                    ? currentCatObj.description
-                    : "Select a classical Ayurvedic category below or search directly across all 91 formulations."}
+                    ? `${currentCatObj.description} Minimum bulk quantity 5 kg with unlimited batch capacity.`
+                    : "Explore 200+ classical Shastrokt Ayurvedic formulations available for wholesale & contract supply from 5 kg minimum to unlimited commercial tonnage."}
               </p>
             </div>
 
@@ -153,7 +156,7 @@ export function ProductsCatalogue() {
               className="inline-flex min-h-[46px] shrink-0 items-center justify-center gap-2 rounded-full bg-gold-500 px-6 py-3 text-xs font-semibold uppercase tracking-wider text-forest-950 hover:bg-gold-400 transition-colors"
             >
               <MessageCircle className="h-4 w-4" aria-hidden="true" />
-              <span>Bulk Order Enquiry</span>
+              <span>Request Bulk Rate Sheet (5 kg+)</span>
             </a>
           </div>
         </div>
@@ -322,7 +325,7 @@ export function ProductsCatalogue() {
                                 src={product.image}
                                 alt={product.name}
                                 fill
-                                sizes="80px"
+                                sizes="160px"
                                 className="object-cover"
                               />
                             </div>
@@ -334,11 +337,10 @@ export function ProductsCatalogue() {
                             <h2 className="mt-1.5 font-serif text-xl font-semibold text-forest-950">
                               {product.name}
                             </h2>
-                            {product.packSize && (
-                              <p className="mt-1 text-xs font-medium text-gold-600">
-                                {product.packSize}
-                              </p>
-                            )}
+                            <p className="mt-1 text-xs font-semibold text-gold-600">
+                              MOQ: 5 kg+ · No Maximum Limit
+                              {product.packSize ? ` · ${product.packSize}` : ""}
+                            </p>
                           </div>
                         </div>
 
@@ -349,14 +351,15 @@ export function ProductsCatalogue() {
                             className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl border border-forest-800/20 bg-ivory-50 px-3.5 text-xs font-semibold text-forest-900 hover:bg-ivory-200"
                           >
                             <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>Info</span>
+                            <span>Bulk Specs</span>
                           </button>
                           <a
                             href={buildWhatsAppUrl({
-                              topic: "product",
+                              topic: "bulk",
                               productName: product.name,
                               categoryName:
                                 product.subcategoryName ?? product.categoryName,
+                              quantityKg: "5",
                             })}
                             target="_blank"
                             rel="noopener noreferrer"
@@ -366,7 +369,7 @@ export function ProductsCatalogue() {
                               className="h-3.5 w-3.5 text-gold-300"
                               aria-hidden="true"
                             />
-                            <span>Enquire</span>
+                            <span>Bulk Quote</span>
                           </a>
                         </div>
                       </article>
@@ -389,6 +392,57 @@ export function ProductsCatalogue() {
               )}
             </>
           )}
+
+          {/* Complete SSR-Crawlable Wholesale Formulation Directory (MOQ 5 kg+) */}
+          <div className="rounded-3xl border border-forest-800/12 bg-white p-6 shadow-sm sm:p-8">
+            <div className="flex flex-col justify-between gap-3 border-b border-forest-800/10 pb-4 sm:flex-row sm:items-end">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-600">
+                  Complete B2B Formulation Index · MOQ 5 kg+ · No Upper Limit
+                </p>
+                <h2 className="mt-1 font-serif text-2xl font-semibold text-forest-950">
+                  All Available Wholesale Ayurvedic Products
+                </h2>
+              </div>
+              <p className="text-xs text-ink-500">
+                Click any product below to view specifications &amp; request bulk
+                pricing.
+              </p>
+            </div>
+            <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {CATEGORIES.map((cat) => {
+                const catProducts = PRODUCTS.filter(
+                  (p) => p.category === cat.slug
+                );
+                return (
+                  <div
+                    key={cat.slug}
+                    className="rounded-2xl border border-forest-800/10 bg-ivory-50/70 p-4"
+                  >
+                    <h3 className="font-serif text-lg font-semibold text-forest-950">
+                      {cat.name}{" "}
+                      <span className="text-xs font-normal text-gold-600">
+                        ({cat.hindiName})
+                      </span>
+                    </h3>
+                    <ul className="mt-2.5 flex flex-wrap gap-1.5">
+                      {catProducts.map((item) => (
+                        <li key={item.id}>
+                          <button
+                            type="button"
+                            onClick={() => setActiveProduct(item)}
+                            className="rounded-lg border border-forest-800/15 bg-white px-2.5 py-1 text-left text-xs font-medium text-forest-900 transition-colors hover:border-gold-500 hover:bg-forest-900 hover:text-ivory-50"
+                          >
+                            {item.name}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </section>
 

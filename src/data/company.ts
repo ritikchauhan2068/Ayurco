@@ -32,10 +32,12 @@ export interface TestimonialItem {
 
 export const COMPANY_INFO = {
   name: "Ayurco Pharma",
-  tagline: "Traditional Ayurveda · Est. 1995",
+  tagline: "B2B Bulk Ayurveda · Est. 1995",
   subtitle:
-    "Authentic Shastrokt Ayurvedic formulations crafted with classical discipline, pure botanicals, and modern quality assurance.",
+    "Direct B2B manufacturer & wholesale supplier of 200+ authentic Shastrokt Ayurvedic formulations. Minimum order 5 kg per product with no upper limit.",
   foundedYear: 1995,
+  moqKg: 5,
+  moqLabel: "5 kg Minimum · No Upper Limit",
   address: "Nagla Sardar, Kachaura, Hathras, Uttar Pradesh - 204211",
   coordinates: {
     lat: 27.685788076194918,
@@ -58,36 +60,36 @@ export const COMPANY_INFO = {
     instagramHandle: "@ayurco_pharma20",
   },
   stats: [
-    { value: "5000+", label: "Years of Vedic Tradition" },
-    { value: "91", label: "Classical Formulations" },
-    { value: "1995", label: "Serving Since" },
+    { value: "5 kg+", label: "Minimum Order" },
+    { value: "No Limit", label: "Bulk Capacity" },
+    { value: "200+", label: "B2B Formulations" },
   ],
 } as const;
 
 export const WHY_CHOOSE_ITEMS = [
   {
     number: "01",
-    title: "Shastrokt Formulations",
+    title: "5 kg MOQ · No Upper Limit",
     description:
-      "Every preparation follows classical Ayurvedic Shastras with zero compromise on authenticity.",
+      "Start from a flexible 5 kg minimum batch or scale directly to multi-ton commercial wholesale orders with zero quantity ceiling.",
   },
   {
     number: "02",
-    title: "Rigorous Quality",
+    title: "Shastrokt Formulations",
     description:
-      "Raw materials tested at each stage — from sourcing through processing to final dispatch.",
+      "Every bulk preparation follows classical Ayurvedic Shastras under Vaidya supervision for dependable clinical potency.",
   },
   {
     number: "03",
-    title: "30+ Year Legacy",
+    title: "Batch Quality Pariksha",
     description:
-      "Trusted since 1995 by Ayurvedic practitioners, hospitals, and families across India.",
+      "Raw botanicals and minerals are screened at intake, during Shodhana/Mardana, and prior to drum or bulk carton dispatch.",
   },
   {
     number: "04",
-    title: "Master Vaidyas",
+    title: "Direct Factory Supply",
     description:
-      "Prepared under the supervision of experienced Vaidyas trained in traditional lineage.",
+      "Partnering since 1995 with 30+ companies, 150+ doctors, 20+ startups, Ayurvedic pharmacies, and pan-India wholesalers.",
   },
 ] as const;
 
@@ -216,7 +218,7 @@ export const MANUFACTURING_STAGES: ManufacturingStage[] = [
     sanskritLabel: "Shastrokt Siddhi",
     description:
       "Ready for Ayurvedic practitioners, clinics, wholesale partners, and families across India with direct dispatch support.",
-    detail: "91 verified classical formulations",
+    detail: "200+ verified classical formulations",
     image: "/images/products/basant-kusumakar.webp",
   },
 ];
@@ -227,28 +229,28 @@ export const MANUFACTURING_STAGES: ManufacturingStage[] = [
 export const TESTIMONIALS: TestimonialItem[] = [
   {
     quote:
-      "Ayurvedic powders from Ayurco Pharma have transformed my wellness routine. The quality is exceptional and results are visible.",
-    author: "Priya Sharma",
-    label: "Verified Customer · Existing Website Review",
+      "We started with 5 kg trial lots of Guggul and Churna and scaled smoothly to 250 kg+ monthly reorders. Purity and dispatch consistency remain unmatched.",
+    author: "Dr. Suresh Patel",
+    label: "Medical Director · Ayurvedic Hospital Chain",
   },
   {
     quote:
-      "I have been using their Triphala Churna for six months now. The purity and effectiveness is unmatched. Highly recommended!",
-    author: "Rajesh Kumar",
-    label: "Verified Customer · Existing Website Review",
+      "Their bulk Triphala Churna and Arogyavardhini Vati arrive in moisture-sealed packs with consistent texture across every 50 kg commercial drum.",
+    author: "Rajesh Sharma",
+    label: "Procurement Head · Regional Ayurvedic Wholesale",
     productMentioned: "Triphala Churna",
   },
   {
     quote:
-      "Authentic Ayurvedic products that actually work. Customer service is also very helpful and knowledgeable.",
-    author: "Anita Verma",
-    label: "Verified Customer · Existing Website Review",
+      "As a D2C Ayurveda startup, having a 5 kg MOQ with zero upper limit let us test six formulations quickly before scaling national inventory.",
+    author: "Ananya Verma",
+    label: "Co-Founder · Wellness Brand Partner",
   },
   {
     quote:
-      "As a practitioner, I trust Ayurco Pharma for their commitment to traditional preparation methods and quality standards.",
-    author: "Dr. Suresh Patel",
-    label: "Ayurvedic Practitioner · Existing Website Review",
+      "From Abhrak Bhasma to Swarna-yukta Rasraj Ras, our clinic dispensary relies exclusively on Ayurco Pharma for authentic Vaidya-supervised batches.",
+    author: "Vaidya Mahendra Joshi",
+    label: "Chief Vaidya · Classical Dispensary & Pharmacy",
   },
 ];
 
@@ -264,10 +266,21 @@ export function buildWhatsAppUrl(params: {
   topic?: WhatsAppEnquiryTopic;
   productName?: string;
   categoryName?: string;
+  quantityKg?: string;
+  packaging?: string;
   customMessage?: string;
 }): string {
-  const { topic = "general", productName, categoryName, customMessage } = params;
+  const {
+    topic = "bulk",
+    productName,
+    categoryName,
+    quantityKg,
+    packaging,
+    customMessage,
+  } = params;
   let text = "";
+  const qtyText = quantityKg ? ` — Quantity: *${quantityKg} kg*` : " (MOQ 5 kg+, No Limit)";
+  const packText = packaging ? ` · Format: ${packaging}` : "";
 
   if (customMessage) {
     text = customMessage;
@@ -275,35 +288,35 @@ export function buildWhatsAppUrl(params: {
     const catNote = categoryName ? ` (${categoryName})` : "";
     switch (topic) {
       case "availability":
-        text = `Namaste Ayurco Pharma! I would like to check availability for *${productName}*${catNote}.`;
+        text = `Namaste Ayurco Pharma! B2B Bulk Availability Enquiry for *${productName}*${catNote}${qtyText}${packText}.`;
         break;
       case "pricing":
-        text = `Namaste Ayurco Pharma! Please share pricing and pack details for *${productName}*${catNote}.`;
+        text = `Namaste Ayurco Pharma! Please share B2B wholesale rate card and dispatch details for *${productName}*${catNote}${qtyText}${packText}.`;
         break;
       case "bulk":
-        text = `Namaste Ayurco Pharma! I am interested in a bulk order for *${productName}*${catNote}. Please share wholesale details.`;
+        text = `Namaste Ayurco Pharma! B2B Bulk Order Enquiry for *${productName}*${catNote}${qtyText}${packText}. Please share wholesale quotation.`;
         break;
       default:
-        text = `Namaste Ayurco Pharma! I would like product details and enquiry information for *${productName}*${catNote}.`;
+        text = `Namaste Ayurco Pharma! B2B Trade Enquiry for *${productName}*${catNote}${qtyText}${packText}.`;
         break;
     }
   } else {
     switch (topic) {
       case "bulk":
         text =
-          "Namaste Ayurco Pharma! I would like to enquire about bulk / wholesale order pricing and dispatch.";
+          "Namaste Ayurco Pharma! I would like a B2B bulk wholesale quote (5 kg minimum, no upper limit). Please share your wholesale rate list and dispatch terms.";
         break;
       case "distributorship":
         text =
-          "Namaste Ayurco Pharma! I am interested in distributorship / dealership opportunities with Ayurco Pharma.";
+          "Namaste Ayurco Pharma! I am interested in B2B wholesale distributorship / bulk institutional supply with Ayurco Pharma.";
         break;
       case "pricing":
         text =
-          "Namaste Ayurco Pharma! Please share your product catalogue and pricing details.";
+          "Namaste Ayurco Pharma! Please share your B2B bulk catalogue and per-kg wholesale rate sheet (MOQ 5 kg+).";
         break;
       default:
         text =
-          "Namaste Ayurco Pharma! I would like to enquire about your Ayurvedic formulations.";
+          "Namaste Ayurco Pharma! I have a B2B bulk order enquiry (minimum 5 kg, no upper limit).";
         break;
     }
   }

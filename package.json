@@ -3,10 +3,10 @@
   "version": "2.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "next lint"
+    "dev": "next dev -p 3000 -H 0.0.0.0",
+    "build": "NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 next build && node scripts/postbuild.mjs",
+    "start": "HOSTNAME=0.0.0.0 node .next/standalone/server.js",
+    "lint": "tsc --noEmit"
   },
   "dependencies": {
     "framer-motion": "^12.0.0",

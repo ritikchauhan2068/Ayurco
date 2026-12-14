@@ -11,6 +11,8 @@ const NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About Us" },
   { href: "/products", label: "Products" },
+  { href: "/contract-manufacturing", label: "Manufacturing" },
+  { href: "/blog", label: "Blog" },
   { href: "/contact", label: "Contact Us" },
 ];
 
@@ -18,6 +20,7 @@ export function Navbar() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const phoneHref = `tel:${COMPANY_INFO.primaryPhoneRaw}`;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -42,38 +45,41 @@ export function Navbar() {
     <header
       className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${
         scrolled || mobileOpen
-          ? "bg-ivory-50/96 text-ink-900 backdrop-blur-md border-b border-forest-800/12 shadow-sm"
-          : "bg-ivory-50/82 text-ink-900 backdrop-blur-md border-b border-forest-800/10"
+          ? "bg-ivory-50 text-ink-900 border-b border-forest-800/12 shadow-sm"
+          : "bg-ivory-50/95 text-ink-900 border-b border-forest-800/10"
       }`}
     >
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
           className="flex items-center gap-3 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-500"
-          aria-label="Ayurco Pharma Home"
+          aria-label={`${COMPANY_INFO.name} Home`}
         >
           <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full border border-gold-500/60 bg-ivory-50 p-0.5 shadow-sm">
             <Image
               src="/images/brand/logo.webp"
-              alt="Ayurco Pharma Logo"
+              alt={`${COMPANY_INFO.name} Logo`}
               fill
-              sizes="44px"
+              sizes="88px"
               className="rounded-full object-cover"
               priority
             />
           </div>
           <div className="leading-tight">
             <span className="block font-serif text-lg font-semibold tracking-wide text-forest-950 sm:text-xl">
-              Ayurco Pharma
+              {COMPANY_INFO.name}
             </span>
             <span className="block text-[11px] font-medium uppercase tracking-[0.18em] text-gold-600">
-              Since 1995 · Ayurveda
+              Since 1995 · Shastrokt Ayurveda
             </span>
           </div>
         </Link>
 
         {/* Desktop navigation — always stays visible across all scroll positions */}
-        <nav aria-label="Primary navigation" className="hidden items-center gap-8 md:flex">
+        <nav
+          aria-label="Primary navigation"
+          className="hidden items-center gap-3.5 md:flex lg:gap-6 xl:gap-7"
+        >
           {NAV_LINKS.map((item) => {
             const active =
               item.href === "/"
@@ -85,7 +91,7 @@ export function Navbar() {
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`relative py-2 text-sm font-medium tracking-wide transition-colors ${
+                className={`relative shrink-0 whitespace-nowrap py-2 text-xs font-medium tracking-wide transition-colors lg:text-sm ${
                   active
                     ? "text-forest-900 font-semibold"
                     : "text-ink-700 hover:text-forest-800"
@@ -100,10 +106,10 @@ export function Navbar() {
           })}
         </nav>
 
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-2 md:flex lg:gap-3">
           <a
-            href={`tel:${COMPANY_INFO.primaryPhoneRaw}`}
-            className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold tracking-wide text-forest-900 transition-colors hover:text-forest-700"
+            href={phoneHref}
+            className="hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-xs font-semibold tracking-wide text-forest-900 transition-colors hover:text-forest-700 lg:inline-flex"
           >
             <Phone className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{COMPANY_INFO.primaryPhone}</span>
@@ -112,7 +118,7 @@ export function Navbar() {
             href={buildWhatsAppUrl({ topic: "general" })}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-full bg-forest-800 px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-ivory-50 shadow-sm transition-all hover:bg-forest-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-500"
+            className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-forest-800 px-3.5 py-2.5 text-xs font-semibold uppercase tracking-wider text-ivory-50 shadow-sm transition-all hover:bg-forest-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-500 lg:px-4"
           >
             <MessageCircle className="h-3.5 w-3.5 text-gold-300" aria-hidden="true" />
             <span>WhatsApp</span>
@@ -166,7 +172,7 @@ export function Navbar() {
           </nav>
           <div className="mt-4 grid grid-cols-2 gap-3 border-t border-forest-800/10 pt-4">
             <a
-              href={`tel:${COMPANY_INFO.primaryPhoneRaw}`}
+              href={phoneHref}
               className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-forest-800/20 bg-ivory-100 px-3 py-2.5 text-sm font-semibold text-forest-900"
             >
               <Phone className="h-4 w-4" aria-hidden="true" />

@@ -18,8 +18,8 @@
   --color-ink-700: #38463d;
   --color-ink-500: #5a695f;
 
-  --font-serif: var(--font-playfair), Georgia, "Times New Roman", serif;
-  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
 }
 
 @layer base {
@@ -34,7 +34,7 @@
     background-color: #fcfaf4;
     color: #16201a;
     overflow-x: clip;
-    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
 
   h1,
@@ -58,6 +58,7 @@
 
 .bg-forest-velvet {
   background-color: #112f22;
+  -webkit-font-smoothing: antialiased;
   background-image: radial-gradient(
     ellipse 80% 60% at 50% 0%,
     rgba(53, 109, 79, 0.28),

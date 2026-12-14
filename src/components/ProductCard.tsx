@@ -33,7 +33,7 @@ export function ProductCard({ product, onViewDetails }: ProductCardProps) {
           aria-hidden="true"
         />
         <div className="absolute left-3 top-3 flex flex-wrap items-center gap-1.5">
-          <span className="rounded-full bg-forest-950/85 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-ivory-50 backdrop-blur-sm">
+          <span className="rounded-full bg-forest-950/85 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-ivory-50">
             {product.subcategoryName ?? product.categoryName}
           </span>
           {product.hasGold && (

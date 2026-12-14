@@ -16,9 +16,8 @@ export function Tilt3DCard({
 }: Tilt3DCardProps) {
   const prefersReducedMotion = useReducedMotion();
   const cardRef = useRef<HTMLDivElement | null>(null);
-  const [transform, setTransform] = useState(
-    "perspective(900px) rotateX(0deg) rotateY(0deg) scale3d(1,1,1)"
-  );
+  const [active, setActive] = useState(false);
+  const [transform, setTransform] = useState("");
   const [glare, setGlare] = useState({ x: 50, y: 50, opacity: 0 });
 
   if (prefersReducedMotion) {
@@ -35,16 +34,16 @@ export function Tilt3DCard({
     const rotateY = (px - 0.5) * maxTilt * 2;
     const rotateX = (0.5 - py) * maxTilt * 2;
 
+    setActive(true);
     setTransform(
-      `perspective(900px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(1.02, 1.02, 1.02)`
+      `perspective(900px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`
     );
     setGlare({ x: px * 100, y: py * 100, opacity: 0.16 });
   };
 
   const handleMouseLeave = () => {
-    setTransform(
-      "perspective(900px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)"
-    );
+    setActive(false);
+    setTransform("");
     setGlare((prev) => ({ ...prev, opacity: 0 }));
   };
 
@@ -53,12 +52,17 @@ export function Tilt3DCard({
       ref={cardRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      style={{
-        transform,
-        transition: "transform 280ms cubic-bezier(0.22, 1, 0.36, 1)",
-        transformStyle: "preserve-3d",
-        willChange: "transform",
-      }}
+      style={
+        active
+          ? {
+              transform,
+              transition: "transform 280ms cubic-bezier(0.22, 1, 0.36, 1)",
+              transformStyle: "preserve-3d",
+            }
+          : {
+              transition: "transform 280ms cubic-bezier(0.22, 1, 0.36, 1)",
+            }
+      }
       className={`relative ${className}`}
     >
       {children}

@@ -44,12 +44,12 @@ export function generateGroundedReply(rawInput: string): AssistantReply {
 
   if (!q) {
     return {
-      title: "Namaste! Welcome to Ayurco Pharma",
-      text: "Ask me about any of our 91 classical Ayurvedic formulations, categories, our manufacturing process, or tap below to connect on WhatsApp.",
+      title: "Namaste! Welcome to Ayurco Pharma B2B Desk",
+      text: "Ask me about any of our 200+ classical Ayurvedic formulations for wholesale & contract supply (5 kg minimum order, no maximum limit), or tap below to connect on WhatsApp.",
       followUpChips: [
         "View Products",
         "About Us",
-        "Get Consultation",
+        "Bulk & Pricing",
         "Tell me about Abhrak Bhasma",
       ],
     };
@@ -58,21 +58,21 @@ export function generateGroundedReply(rawInput: string): AssistantReply {
   // 0. Greetings
   if (/^(hi|hello|hey|namaste|namaskar|good morning|good evening|hii+)$/.test(q)) {
     return {
-      title: "Namaste! 🙏 Welcome to Ayurco Pharma",
-      text: "How may I assist you today? You can ask about any Ayurvedic formulation (e.g. Abhrak Bhasma, Triphala Churna, Rasraj Ras), explore categories, or connect for a consultation or bulk order.",
+      title: "Namaste! 🙏 Welcome to Ayurco Pharma B2B",
+      text: "How may we assist your clinic, pharmacy, or brand today? Minimum B2B order is 5 kg per formulation with no upper quantity limit across all 200+ classical products.",
       highlights: [
-        "Authentic Shastrokt Ayurveda since 1995",
-        "91 Classical Formulations across 7 Categories",
-        `Direct WhatsApp Desk: ${COMPANY_INFO.primaryPhone}`,
+        "B2B Wholesale MOQ: 5 kg Minimum · No Maximum Limit",
+        "200+ Classical Formulations across 7 Categories (Est. 1995)",
+        `Direct B2B WhatsApp Desk: ${COMPANY_INFO.primaryPhone}`,
       ],
       followUpChips: [
         "View Products",
         "About Us",
-        "Get Consultation",
         "Bulk & Pricing",
+        "Get Consultation",
       ],
-      whatsappLabel: "Chat on WhatsApp",
-      whatsappUrl: buildWhatsAppUrl({ topic: "general" }),
+      whatsappLabel: "Chat with B2B Desk on WhatsApp",
+      whatsappUrl: buildWhatsAppUrl({ topic: "bulk" }),
     };
   }
 
@@ -143,45 +143,46 @@ export function generateGroundedReply(rawInput: string): AssistantReply {
 
     if (firstMatch) {
       return {
-        title: `Order & Pricing · ${firstMatch.name}`,
-        text: `Live pricing and batch availability for ${firstMatch.name} (${firstMatch.categoryName}) are shared directly by our Hathras team. Tap below to enquire on WhatsApp.`,
+        title: `B2B Bulk Quote · ${firstMatch.name}`,
+        text: `Wholesale per-kg pricing and batch availability for ${firstMatch.name} (${firstMatch.categoryName}) are shared directly from our Hathras factory. Minimum order quantity is 5 kg with no maximum limit.`,
         matchedProducts: attachThumbnails(matched.slice(0, 3)),
-        whatsappLabel: `Enquire for ${firstMatch.name} on WhatsApp`,
+        whatsappLabel: `Get Bulk Quote for ${firstMatch.name} (5 kg+)`,
         whatsappUrl: buildWhatsAppUrl({
           topic: isBulk ? "bulk" : "pricing",
           productName: firstMatch.name,
           categoryName: firstMatch.subcategoryName ?? firstMatch.categoryName,
+          quantityKg: "5",
         }),
       };
     }
 
     return {
       title: isDist
-        ? "Distributorship & Dealership"
+        ? "Distributorship & Institutional Supply"
         : isBulk
-          ? "Bulk & Wholesale Orders"
-          : "Pricing & Availability Desk",
-      text: `We do not list live pricing or stock numbers online. For ${
+          ? "B2B Bulk Orders (MOQ 5 kg+ · No Limit)"
+          : "Wholesale Rate Card & Availability Desk",
+      text: `We offer direct-factory B2B rates starting at 5 kg minimum order per product with unlimited bulk tonnage capacity. For ${
         isDist
-          ? "distributorship opportunities"
+          ? "distributorship or hospital supply terms"
           : isBulk
-            ? "bulk institutional or wholesale pricing"
-            : "current pricing, pack availability, or ordering"
+            ? "bulk commercial quotation and drum/pouch dispatch"
+            : "current wholesale rate cards and batch availability"
       }, connect directly on WhatsApp at ${COMPANY_INFO.primaryPhone}.`,
       highlights: [
-        `WhatsApp Desk: ${COMPANY_INFO.primaryPhone}`,
+        "MOQ: 5 kg minimum · No maximum order limit",
+        `B2B WhatsApp Desk: ${COMPANY_INFO.primaryPhone}`,
         `Email: ${COMPANY_INFO.email}`,
-        `Address: ${COMPANY_INFO.address}`,
       ],
       whatsappLabel: isDist
         ? "Distributorship Enquiry on WhatsApp"
         : isBulk
-          ? "Bulk Order Enquiry on WhatsApp"
-          : "Request Pricing on WhatsApp",
+          ? "Bulk Order Quote (5 kg+) on WhatsApp"
+          : "Request Wholesale Rates on WhatsApp",
       whatsappUrl: buildWhatsAppUrl({
         topic: isDist ? "distributorship" : isBulk ? "bulk" : "pricing",
       }),
-      pageLink: { label: "Browse All 91 Products", href: "/products" },
+      pageLink: { label: "Browse All 200+ B2B Products", href: "/products" },
     };
   }
 
@@ -196,25 +197,24 @@ export function generateGroundedReply(rawInput: string): AssistantReply {
 
     return {
       title: top.name,
-      text: `${top.name} is an authentic classical preparation under Category: ${catLabel}. ${top.verifiedNote} Would you like to enquire about availability, pricing, or connect on WhatsApp?`,
+      text: `${top.name} is available for B2B bulk supply under Category: ${catLabel} (MOQ 5 kg minimum, no upper limit). ${top.verifiedNote} Tap below to request bulk wholesale pricing.`,
       highlights: [
         `Category: ${catLabel}`,
-        top.packSize
-          ? `Pack Size: ${top.packSize}`
-          : "Prepared following Shastrokt Ayurvedic texts",
-        "Available for retail & bulk enquiry via WhatsApp",
+        "B2B Minimum Order: 5 kg · Maximum Order: No Limit",
+        "Available in bulk pouches, HDPE drums & private-label packs",
       ],
       matchedProducts: attachThumbnails(matchedProducts.slice(0, 4)),
       followUpChips: [
         `Explore ${top.categoryName}`,
-        "Get Consultation",
         "Bulk & Pricing",
+        "Contract Manufacturing",
       ],
-      whatsappLabel: `Enquire / Order ${top.name} on WhatsApp`,
+      whatsappLabel: `Get Bulk Quote for ${top.name} (5 kg+)`,
       whatsappUrl: buildWhatsAppUrl({
-        topic: "product",
+        topic: "bulk",
         productName: top.name,
         categoryName: top.subcategoryName ?? top.categoryName,
+        quantityKg: "5",
       }),
       pageLink: {
         label: `View ${top.categoryName} Category`,
@@ -231,7 +231,7 @@ export function generateGroundedReply(rawInput: string): AssistantReply {
     q === "products"
   ) {
     return {
-      title: "Ayurco Pharma · 7 Classical Categories (91 Products)",
+      title: "Ayurco Pharma · 7 Classical Categories (200+ Products)",
       text: "Explore our authentic Shastrokt Ayurvedic catalogue across 7 classical categories:",
       highlights: CATEGORIES.map(
         (c) => `${c.name} (${c.hindiName}) — ${c.count} formulations`
@@ -274,6 +274,51 @@ export function generateGroundedReply(rawInput: string): AssistantReply {
     };
   }
 
+  // 6b. Third-Party / Private Label Contract Manufacturing
+  if (
+    /\b(contract|third party|private label|white label|oem|own brand|custom formulation)\b/.test(
+      q
+    )
+  ) {
+    return {
+      title: "Third-Party & Private-Label Contract Manufacturing",
+      text: "Ayurco Pharma manufactures classical Shastrokt and custom Ayurvedic formulations under your brand label from our Hathras unit — across Bhasma, Vati-Gutika, Guggul, Parpati, Churna, and Kupipakva lines.",
+      highlights: [
+        "Turnkey private labeling, batch coding & in-house packing",
+        "Sample evaluation available (Swarna items quoted on pilot terms)",
+        "4-step workflow from requirement brief to pan-India dispatch",
+      ],
+      followUpChips: ["View Products", "Bulk & Pricing", "About Us"],
+      pageLink: {
+        label: "Open Contract Manufacturing Page",
+        href: "/contract-manufacturing",
+      },
+      whatsappLabel: "Discuss Contract Manufacturing on WhatsApp",
+      whatsappUrl: buildWhatsAppUrl({
+        customMessage:
+          "Namaste Ayurco Pharma! I would like to discuss Third-Party / Private-Label Contract Manufacturing.",
+      }),
+    };
+  }
+
+  // 6c. Blog & Ayurvedic Journal
+  if (/\b(blog|journal|article|articles|read|guide|guides|knowledge)\b/.test(q)) {
+    return {
+      title: "Ayurco Pharma Journal · Ayurvedic Articles",
+      text: "Explore educational essays on Shodhana Vidhi purification, Bhasma Pariksha tests, Kupipakva sublimation, Guggulu Kalpas, seasonal Ritucharya habits, and private-label readiness.",
+      highlights: [
+        "Rasa Shastra & Classical Purification notes",
+        "Botanical & Tridosha seasonal lifestyle insights",
+        "Quality verification & partner manufacturing guides",
+      ],
+      followUpChips: ["View Products", "Contract Manufacturing", "About Us"],
+      pageLink: {
+        label: "Open Ayurvedic Blog",
+        href: "/blog",
+      },
+    };
+  }
+
   // 7. Manufacturing Process
   if (
     /\b(manufactur|process|how made|quality|shodhana|puta|lab|prepare)\b/.test(
@@ -286,7 +331,7 @@ export function generateGroundedReply(rawInput: string): AssistantReply {
       highlights: MANUFACTURING_STAGES.map(
         (s) => `${s.step}. ${s.title} (${s.sanskritLabel})`
       ),
-      followUpChips: ["About Us", "View Products"],
+      followUpChips: ["About Us", "Contract Manufacturing", "View Products"],
       pageLink: { label: "See Manufacturing Story", href: "/about" },
       whatsappLabel: "Connect With Our Team",
       whatsappUrl: buildWhatsAppUrl({ topic: "general" }),
@@ -316,7 +361,7 @@ export function generateGroundedReply(rawInput: string): AssistantReply {
       highlights: [
         `Founder: ${FOUNDER.name} (Est. 1995)`,
         `Directors: ${DIRECTORS[0].name} & ${DIRECTORS[1].name}`,
-        "91 Classical Shastrokt Formulations",
+        "200+ Classical Shastrokt Formulations",
       ],
       followUpChips: ["Manufacturing Process", "Contact & Address"],
       pageLink: { label: "Read Our Brand Story", href: "/about" },
@@ -392,7 +437,7 @@ export function generateGroundedReply(rawInput: string): AssistantReply {
   // 12. Helpful fallback
   return {
     title: "Explore Ayurco Pharma",
-    text: `I can share verified details on all ${PRODUCTS.length} Ayurvedic formulations, our 7 categories, our 6-stage manufacturing process, and company contact details. Tap a quick option below or type any product name:`,
+    text: `I can share verified details on our 200+ Ayurvedic formulations, our 7 categories, our 6-stage manufacturing process, and company contact details. Tap a quick option below or type any product name:`,
     followUpChips: [
       "View Products",
       "About Us",

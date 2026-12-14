@@ -1,10 +1,20 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
-import { Instagram, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import {
+  Instagram,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Phone,
+} from "lucide-react";
 import { COMPANY_INFO, buildWhatsAppUrl } from "@/data/company";
 import { CATEGORIES } from "@/data/products";
 
 export function Footer() {
+  const phoneHref = `tel:${COMPANY_INFO.primaryPhoneRaw}`;
+
   return (
     <footer className="bg-forest-950 text-ivory-100 border-t border-gold-500/25">
       <div className="mx-auto max-w-7xl px-4 pt-16 pb-24 sm:px-6 lg:px-8 lg:pb-14">
@@ -15,7 +25,7 @@ export function Footer() {
               <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full border border-gold-400/60 bg-ivory-50 p-0.5">
                 <Image
                   src="/images/brand/logo.webp"
-                  alt="Ayurco Pharma Logo"
+                  alt={`${COMPANY_INFO.name} Logo`}
                   fill
                   sizes="48px"
                   className="rounded-full object-cover"
@@ -23,17 +33,18 @@ export function Footer() {
               </div>
               <div>
                 <p className="font-serif text-xl font-semibold text-ivory-50">
-                  Ayurco Pharma
+                  {COMPANY_INFO.name}
                 </p>
                 <p className="text-xs uppercase tracking-[0.18em] text-gold-300">
-                  Since 1995 · Shastrokt Ayurveda
+                  Since 1995 · B2B Bulk Ayurveda
                 </p>
               </div>
             </Link>
             <p className="max-w-sm text-sm leading-relaxed text-ivory-200/80">
               Preserving ancient Ayurvedic wisdom while upholding disciplined
-              modern quality assurance. Crafting authentic classical formulations
-              for practitioners, institutions, and families since 1995.
+              modern quality assurance. Direct-factory B2B wholesale and
+              contract manufacturing from 5 kg minimum to unlimited scale since
+              1995.
             </p>
             <div className="flex flex-wrap items-center gap-3">
               <a
@@ -87,6 +98,22 @@ export function Footer() {
               </li>
               <li>
                 <Link
+                  href="/contract-manufacturing"
+                  className="hover:text-gold-300 transition-colors"
+                >
+                  Manufacturing
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/blog"
+                  className="hover:text-gold-300 transition-colors"
+                >
+                  Ayurvedic Blog
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/contact"
                   className="hover:text-gold-300 transition-colors"
                 >
@@ -117,7 +144,7 @@ export function Footer() {
                   href="/products"
                   className="font-medium text-gold-300 hover:text-gold-400 transition-colors"
                 >
-                  All 91 Products →
+                  All 200+ Products →
                 </Link>
               </li>
             </ul>
@@ -142,7 +169,7 @@ export function Footer() {
               />
               <div className="space-y-1">
                 <a
-                  href={`tel:${COMPANY_INFO.primaryPhoneRaw}`}
+                  href={phoneHref}
                   className="block font-medium text-ivory-50 hover:text-gold-300"
                 >
                   {COMPANY_INFO.primaryPhone} (WhatsApp)
@@ -178,7 +205,7 @@ export function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-ivory-100/10 pt-6 text-xs text-ivory-200/65 sm:flex-row sm:items-center">
-          <p>© {new Date().getFullYear()} Ayurco Pharma. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} {COMPANY_INFO.name}. All rights reserved.</p>
           <p>Rooted in Tradition. Committed to Purity.</p>
         </div>
       </div>

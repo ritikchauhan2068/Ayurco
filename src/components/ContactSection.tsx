@@ -14,12 +14,12 @@ import { type FormEvent, useState } from "react";
 import { COMPANY_INFO, buildWhatsAppUrl } from "@/data/company";
 
 const ENQUIRY_TOPICS = [
-  "Product Information",
-  "Product Availability",
-  "Pricing Enquiry",
-  "Bulk / Wholesale Order",
-  "Distributorship Enquiry",
-  "General Business Enquiry",
+  "Bulk Order (5 kg – 50 kg)",
+  "Commercial Wholesale (100 kg – Ton+)",
+  "Contract / Private Label Manufacturing",
+  "Distributorship & Institutional Supply",
+  "Wholesale Rate Card & Catalogue",
+  "Product Specification & COA",
 ];
 
 export function ContactSection() {
@@ -27,6 +27,7 @@ export function ContactSection() {
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [topic, setTopic] = useState(ENQUIRY_TOPICS[0]);
+  const [quantityKg, setQuantityKg] = useState("25");
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -44,9 +45,15 @@ export function ContactSection() {
     const cleanPhone = phone.trim();
     const cleanSubject = subject.trim();
     const cleanMessage = message.trim();
+    const qtyNum = Number(quantityKg);
 
     if (!cleanName || !cleanEmail || !cleanMessage) {
       setErrorMsg("Name, Email, and Message are required fields.");
+      return;
+    }
+
+    if (!Number.isFinite(qtyNum) || qtyNum < 5) {
+      setErrorMsg("Minimum B2B bulk quantity is 5 kg (no maximum limit).");
       return;
     }
 
@@ -58,12 +65,13 @@ export function ContactSection() {
 
     setSubmitting(true);
     const formattedWhatsApp = [
-      "Namaste Ayurco Pharma!",
+      "Namaste Ayurco Pharma! (B2B Bulk Enquiry)",
       `Enquiry Type: ${topic}`,
-      `Name: ${cleanName}`,
+      `Estimated Quantity: ${qtyNum} kg (MOQ 5 kg+, No Limit)`,
+      `Name / Company: ${cleanName}`,
       cleanPhone ? `Phone: ${cleanPhone}` : null,
       `Email: ${cleanEmail}`,
-      cleanSubject ? `Subject: ${cleanSubject}` : null,
+      cleanSubject ? `Product / Subject: ${cleanSubject}` : null,
       `Message: ${cleanMessage}`,
     ]
       .filter(Boolean)
@@ -79,12 +87,13 @@ export function ContactSection() {
 
   const directWhatsAppPreview = buildWhatsAppUrl({
     customMessage: [
-      "Namaste Ayurco Pharma!",
+      "Namaste Ayurco Pharma! (B2B Bulk Enquiry)",
       `Enquiry Type: ${topic}`,
-      name ? `Name: ${name}` : null,
+      quantityKg ? `Estimated Quantity: ${quantityKg} kg` : null,
+      name ? `Name / Company: ${name}` : null,
       phone ? `Phone: ${phone}` : null,
       email ? `Email: ${email}` : null,
-      subject ? `Subject: ${subject}` : null,
+      subject ? `Product / Subject: ${subject}` : null,
       message ? `Message: ${message}` : null,
     ]
       .filter(Boolean)
@@ -101,15 +110,15 @@ export function ContactSection() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl space-y-4">
             <span className="inline-block rounded-full border border-gold-400/35 bg-forest-900/80 px-4 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-gold-300">
-              Get In Touch
+              B2B Trade &amp; Bulk Supply Desk · MOQ 5 kg+
             </span>
             <h1 className="font-serif text-4xl font-semibold text-ivory-50 sm:text-5xl">
-              Connect With Ayurco Pharma
+              Connect With Our B2B Wholesale Desk
             </h1>
             <p className="text-sm leading-relaxed text-ivory-200/85 sm:text-base">
-              Whether you need product information, pricing, bulk institutional
-              orders, or distributorship details — reach our Hathras office
-              directly by phone, email, or WhatsApp.
+              Request wholesale rate sheets, 5 kg+ trial bulk orders, multi-ton
+              commercial manufacturing, or institutional hospital supply directly
+              from our Hathras facility.
             </p>
           </div>
         </div>
@@ -416,21 +425,43 @@ export function ContactSection() {
                     </div>
                   </div>
 
-                  <div>
-                    <label
-                      htmlFor="contact-subject"
-                      className="block text-xs font-semibold uppercase tracking-wider text-forest-900"
-                    >
-                      Subject / Product Name
-                    </label>
-                    <input
-                      id="contact-subject"
-                      type="text"
-                      value={subject}
-                      onChange={(e) => setSubject(e.target.value)}
-                      placeholder="e.g. Rasraj Ras, Bulk Bhasma Requirement"
-                      className="mt-1.5 w-full rounded-xl border border-forest-800/20 bg-ivory-50 px-4 py-3 text-sm text-ink-900 focus:border-forest-800 focus:outline-none focus:ring-2 focus:ring-gold-400/50"
-                    />
+                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                    <div>
+                      <label
+                        htmlFor="contact-qty"
+                        className="block text-xs font-semibold uppercase tracking-wider text-forest-900"
+                      >
+                        Estimated Quantity (kg · Min 5 kg, No Limit){" "}
+                        <span className="text-red-600">*</span>
+                      </label>
+                      <input
+                        id="contact-qty"
+                        type="number"
+                        min={5}
+                        step="1"
+                        required
+                        value={quantityKg}
+                        onChange={(e) => setQuantityKg(e.target.value)}
+                        className="mt-1.5 w-full rounded-xl border border-forest-800/20 bg-ivory-50 px-4 py-3 text-sm font-semibold text-ink-900 tabular-nums focus:border-forest-800 focus:outline-none focus:ring-2 focus:ring-gold-400/50"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="contact-subject"
+                        className="block text-xs font-semibold uppercase tracking-wider text-forest-900"
+                      >
+                        Formulation / Product Name
+                      </label>
+                      <input
+                        id="contact-subject"
+                        type="text"
+                        value={subject}
+                        onChange={(e) => setSubject(e.target.value)}
+                        placeholder="e.g. Triphala Churna, Rasraj Ras"
+                        className="mt-1.5 w-full rounded-xl border border-forest-800/20 bg-ivory-50 px-4 py-3 text-sm text-ink-900 focus:border-forest-800 focus:outline-none focus:ring-2 focus:ring-gold-400/50"
+                      />
+                    </div>
                   </div>
 
                   <div>
