@@ -35,14 +35,14 @@ export function AyurcoAssistantPanel({ onClose }: { onClose: () => void }) {
     {
       id: "welcome",
       sender: "assistant",
-      text: "Namaste! Welcome to Ayurco Pharma AI. Tap a quick option below or ask about any of our 200+ classical formulations (such as Abhrak Bhasma, Triphala Churna, or Rasraj Ras).",
+      text: "Namaste! Welcome to Ayurco Pharma AI. Tap a quick option below or ask about any of our 350+ classical formulations (such as Abhrak Bhasma, Swarna Bhasma, or Rasraj Ras).",
       replyMeta: {
         title: "Ayurco Pharma · Official Assistant",
         text: "",
         highlights: [
-          "200+ Classical Shastrokt Formulations",
-          "7 Categories · Since 1995 in Hathras, UP",
-          "Direct WhatsApp & Consultation Handoff",
+          "350+ Classical Shastrokt Formulations",
+          "11 Main Categories · 30+ Years Legacy (Est. 1995)",
+          "Product-specific MOQs & 100-Bottle Packaging",
         ],
         followUpChips: [
           "View Products",
@@ -50,7 +50,7 @@ export function AyurcoAssistantPanel({ onClose }: { onClose: () => void }) {
           "Get Consultation",
           "Tell me about Rasraj Ras",
         ],
-        pageLink: { label: "Browse All 200+ Products", href: "/products" },
+        pageLink: { label: "Browse All 350+ Products", href: "/products" },
         whatsappLabel: "WhatsApp Enquiry",
         whatsappUrl: buildWhatsAppUrl({ topic: "general" }),
       },

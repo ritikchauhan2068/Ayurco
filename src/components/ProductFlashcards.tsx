@@ -13,7 +13,13 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { Tilt3DCard } from "@/components/Tilt3DCard";
 import { buildWhatsAppUrl } from "@/data/company";
-import { PRODUCTS, type Product, getProductImage } from "@/data/products";
+import {
+  PRODUCTS,
+  type Product,
+  formatMoqUnitValue,
+  getPrimaryMoq,
+  getProductImage,
+} from "@/data/products";
 
 const FLASHCARD_PRODUCTS: Product[] = PRODUCTS.filter(
   (p) => Boolean(p.image) && p.featured !== false
@@ -63,7 +69,7 @@ export function ProductFlashcards({ onViewDetails }: ProductFlashcardsProps) {
       {/* Controls Bar */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <p className="text-xs font-medium uppercase tracking-[0.18em] text-ink-500">
-          MOQ 5 kg Minimum · No Limit · Tap &ldquo;Flip&rdquo; for bulk trade specs
+          Product-Specific MOQ · Tap &ldquo;Flip&rdquo; for unit &amp; packaging details
         </p>
 
         <div className="flex items-center gap-2">
@@ -95,11 +101,12 @@ export function ProductFlashcards({ onViewDetails }: ProductFlashcardsProps) {
       >
         {flashProducts.map((product, index) => {
           const isFlipped = Boolean(flippedIds[product.id]);
+          const primaryMoq = getPrimaryMoq(product);
           const whatsappUrl = buildWhatsAppUrl({
             topic: "bulk",
             productName: product.name,
             categoryName: product.subcategoryName ?? product.categoryName,
-            quantityKg: "5",
+            quantityLabel: formatMoqUnitValue(primaryMoq.minQty, primaryMoq.unit),
           });
 
           return (
@@ -144,8 +151,8 @@ export function ProductFlashcards({ onViewDetails }: ProductFlashcardsProps) {
                             </span>
                           )}
                         </div>
-                        <span className="absolute bottom-2.5 right-3 rounded-full bg-ivory-50/95 px-2.5 py-0.5 text-[10px] font-semibold text-forest-900 shadow-sm">
-                          {product.packSize ? `${product.packSize} · MOQ 5 kg+` : "MOQ 5 kg+ · No Limit"}
+                        <span className="absolute bottom-2.5 right-3 max-w-[85%] truncate rounded-full bg-ivory-50/95 px-2.5 py-0.5 text-[10px] font-semibold text-forest-900 shadow-sm">
+                          {product.moqLabel}
                         </span>
                       </div>
 
@@ -225,13 +232,19 @@ export function ProductFlashcards({ onViewDetails }: ProductFlashcardsProps) {
 
                         <div className="space-y-2 rounded-2xl border border-gold-400/20 bg-forest-900/70 p-3.5 text-xs text-ivory-200">
                           <p>
-                            <strong className="text-gold-300">B2B MOQ:</strong>{" "}
-                            5 kg Minimum · No Maximum Limit
+                            <strong className="text-gold-300">Product MOQ:</strong>{" "}
+                            {product.moqLabel.replace(/^MOQ:\s*/i, "")}
                           </p>
+                          {product.bottlePackaging && (
+                            <p>
+                              <strong className="text-gold-300">Bottle Pack MOQ:</strong>{" "}
+                              100 Bottles (30 / 60 Tablets Bottle)
+                            </p>
+                          )}
                           {product.packSize && (
                             <p>
-                              <strong className="text-gold-300">Retail &amp; Bulk:</strong>{" "}
-                              {product.packSize} / 5 kg–50 kg Bulk Packs
+                              <strong className="text-gold-300">Pack Reference:</strong>{" "}
+                              {product.packSize}
                             </p>
                           )}
                           <p>
@@ -249,7 +262,9 @@ export function ProductFlashcards({ onViewDetails }: ProductFlashcardsProps) {
                           className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl bg-gold-500 px-4 text-xs font-semibold uppercase tracking-wider text-forest-950 hover:bg-gold-400"
                         >
                           <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                          <span>Get Bulk Quote (5 kg+)</span>
+                          <span>
+                            Quote Min ({formatMoqUnitValue(primaryMoq.minQty, primaryMoq.unit)})
+                          </span>
                         </a>
                         <button
                           type="button"

@@ -35,6 +35,54 @@ export interface ContractFaqItem {
   answer: string;
 }
 
+export interface PrivateLabelBottle {
+  id: string;
+  title: string;
+  subtitle: string;
+  moq: string;
+  finish: string;
+  idealFor: string;
+  image: string;
+  alt: string;
+  prefillCategory: string;
+}
+
+export const PRIVATE_LABEL_SHOWCASE: PrivateLabelBottle[] = [
+  {
+    id: "hdpe-60-vati",
+    title: "60 Tablets HDPE Bottle",
+    subtitle: "Vati-Gutika · Classical Tablets",
+    moq: "MOQ 100 Bottles",
+    finish: "Induction seal · Ribbed child-safe cap · Custom wrap label",
+    idealFor: "Arogyavardhini Vati, Chandraprabha Vati, Loh / Mandur & daily tablets",
+    image: "/images/private-label/hdpe-60-vati.jpg",
+    alt: "White 60-tablet HDPE bottle with private-label mockup reading Your Brand Name",
+    prefillCategory: "Vati & Gutika",
+  },
+  {
+    id: "pet-30-swarna",
+    title: "30 Tablets Gold-Cap PET & Box",
+    subtitle: "Swarna Yukta · Ras Rasayan",
+    moq: "MOQ 100 Bottles",
+    finish: "Clear PET jar · Metallic gold cap · Embossed outer carton",
+    idealFor: "Rasraj Ras, Vasant Kusumakar Ras, Yogendra Ras & premium lines",
+    image: "/images/private-label/pet-30-swarna.jpg",
+    alt: "Clear 30-tablet PET bottle with gold cap and carton box reading Your Brand Name",
+    prefillCategory: "Kupipakva & Swarna Yog",
+  },
+  {
+    id: "hdpe-60-guggul",
+    title: "60 Tablets Guggulu Bottle",
+    subtitle: "Guggulu Kalpa · Herbal Resins",
+    moq: "MOQ 100 Bottles",
+    finish: "Moisture-lock HDPE · Matte or gloss print · Batch & MRP coding",
+    idealFor: "Yograj Guggul, Kanchnar Guggul, Triphala Guggul & Kaishore Guggul",
+    image: "/images/private-label/hdpe-60-guggul.jpg",
+    alt: "White 60-tablet Guggulu HDPE bottle with private-label mockup reading Your Brand Name",
+    prefillCategory: "Guggulu Kalpa",
+  },
+];
+
 export const CONTRACT_PILLARS: ContractPillar[] = [
   {
     number: "01",
@@ -230,7 +278,7 @@ export const CONTRACT_FAQS: ContractFaqItem[] = [
   {
     question: "Do you support custom or proprietary Ayurvedic formulations?",
     answer:
-      "Yes. Alongside our 200+ classical Shastrokt preparations, our Vaidya-supervised team can evaluate proprietary poly-herbal or Vati/Churna briefs, conduct pilot trial batches, and standardize taste, texture, and granulation for commercial scale.",
+      "Yes. Alongside our 350+ classical Shastrokt preparations, our Vaidya-supervised team can evaluate proprietary poly-herbal or Vati/Churna briefs, conduct pilot trial batches, and standardize taste, texture, and granulation for commercial scale.",
   },
   {
     question: "Are evaluation samples available before confirming a commercial batch?",
@@ -240,7 +288,7 @@ export const CONTRACT_FAQS: ContractFaqItem[] = [
   {
     question: "What are the minimum order quantities (MOQs)?",
     answer:
-      "B2B bulk orders start at an accessible 5 kg minimum per formulation with no maximum limit — scaling seamlessly from 5 kg trial runs to 50 kg drums, 500+ kg wholesale lots, and full multi-ton private-label batches.",
+      "Standard bulk categories start at 5 kg per formulation with no maximum limit. Swarna Yukta formulations carry a minimum of 1,000 tablets or 100 gm bulk per order. Bahumulya Bhasma items carry individual MOQs (Swarna Bhasma: 10 gm; Rajat Bhasma: 100 gm; Gomed Madi, Nilmadi, Panna & Pukhraj Bhasma: 250 gm; Mukta Bhasma: 500 gm). Bottle packaging (30 Tablets Bottle or 60 Tablets Bottle) requires a minimum of 100 bottles.",
   },
   {
     question: "Do I need to supply packaging artwork and jars, or do you handle everything?",

@@ -144,7 +144,7 @@ export function Footer() {
                   href="/products"
                   className="font-medium text-gold-300 hover:text-gold-400 transition-colors"
                 >
-                  All 200+ Products →
+                  All 350+ Products →
                 </Link>
               </li>
             </ul>

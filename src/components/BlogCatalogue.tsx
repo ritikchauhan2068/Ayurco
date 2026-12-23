@@ -129,7 +129,7 @@ export function BlogCatalogue() {
                   href="/products"
                   className="font-medium text-ivory-200/80 underline decoration-ivory-200/30 underline-offset-4 hover:text-ivory-50"
                 >
-                  Browse 200+ Formulations
+                  Browse 350+ Formulations
                 </Link>
               </div>
             </div>
@@ -356,7 +356,7 @@ export function BlogCatalogue() {
                 </h2>
                 <p className="text-sm leading-relaxed text-ivory-200/80">
                   Request evaluation samples, inspect batch specifications, or
-                  launch any of our 200+ Shastrokt formulations under turnkey
+                  launch any of our 350+ Shastrokt formulations under turnkey
                   contract manufacturing.
                 </p>
               </div>
@@ -372,7 +372,7 @@ export function BlogCatalogue() {
                   href="/products"
                   className="inline-flex min-h-[46px] items-center gap-2 rounded-full border border-gold-400/40 px-6 py-3 text-xs font-semibold uppercase tracking-wider text-ivory-50 transition-colors hover:border-gold-300 hover:bg-forest-800"
                 >
-                  <span>View All 200+ Products</span>
+                  <span>View All 350+ Products</span>
                 </Link>
               </div>
             </div>

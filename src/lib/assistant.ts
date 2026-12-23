@@ -11,7 +11,9 @@ import {
   OTHERS_SUBCATEGORIES,
   PRODUCTS,
   type Product,
+  formatMoqUnitValue,
   getCategoryBySlug,
+  getPrimaryMoq,
   getProductImage,
 } from "@/data/products";
 
@@ -45,12 +47,12 @@ export function generateGroundedReply(rawInput: string): AssistantReply {
   if (!q) {
     return {
       title: "Namaste! Welcome to Ayurco Pharma B2B Desk",
-      text: "Ask me about any of our 200+ classical Ayurvedic formulations for wholesale & contract supply (5 kg minimum order, no maximum limit), or tap below to connect on WhatsApp.",
+      text: "Ask me about any of our 350+ classical Ayurvedic formulations across 11 categories, product-specific MOQs (5 kg standard bulk, Swarna Yukta, Bahumulya, and 100-bottle packaging), or tap below to connect on WhatsApp.",
       followUpChips: [
         "View Products",
-        "About Us",
+        "Swarna Yukta",
+        "Bahumulya",
         "Bulk & Pricing",
-        "Tell me about Abhrak Bhasma",
       ],
     };
   }
@@ -59,11 +61,11 @@ export function generateGroundedReply(rawInput: string): AssistantReply {
   if (/^(hi|hello|hey|namaste|namaskar|good morning|good evening|hii+)$/.test(q)) {
     return {
       title: "Namaste! 🙏 Welcome to Ayurco Pharma B2B",
-      text: "How may we assist your clinic, pharmacy, or brand today? Minimum B2B order is 5 kg per formulation with no upper quantity limit across all 200+ classical products.",
+      text: "How may we assist your clinic, pharmacy, or brand today? Standard bulk MOQ is 5 kg per formulation, with product-specific minimums for Swarna Yukta, Bahumulya, and bottle packaging.",
       highlights: [
-        "B2B Wholesale MOQ: 5 kg Minimum · No Maximum Limit",
-        "200+ Classical Formulations across 7 Categories (Est. 1995)",
-        `Direct B2B WhatsApp Desk: ${COMPANY_INFO.primaryPhone}`,
+        "11 Main Categories · 350+ Formulations · 30+ Years (Est. 1995)",
+        "Swarna Yukta: 1,000 Tablets / 100 gm · Bahumulya: 10–500 gm",
+        "Bottle Packaging MOQ: 100 Bottles (30 / 60 Tablets Bottle)",
       ],
       followUpChips: [
         "View Products",
@@ -142,16 +144,17 @@ export function generateGroundedReply(rawInput: string): AssistantReply {
     const firstMatch = matched[0];
 
     if (firstMatch) {
+      const primaryMoq = getPrimaryMoq(firstMatch);
       return {
         title: `B2B Bulk Quote · ${firstMatch.name}`,
-        text: `Wholesale per-kg pricing and batch availability for ${firstMatch.name} (${firstMatch.categoryName}) are shared directly from our Hathras factory. Minimum order quantity is 5 kg with no maximum limit.`,
+        text: `Wholesale pricing and batch availability for ${firstMatch.name} (${firstMatch.categoryName}) are shared directly from our Hathras factory. ${firstMatch.moqLabel}.`,
         matchedProducts: attachThumbnails(matched.slice(0, 3)),
-        whatsappLabel: `Get Bulk Quote for ${firstMatch.name} (5 kg+)`,
+        whatsappLabel: `Get Quote for ${firstMatch.name} (${formatMoqUnitValue(primaryMoq.minQty, primaryMoq.unit)}+ )`,
         whatsappUrl: buildWhatsAppUrl({
           topic: isBulk ? "bulk" : "pricing",
           productName: firstMatch.name,
           categoryName: firstMatch.subcategoryName ?? firstMatch.categoryName,
-          quantityKg: "5",
+          quantityLabel: formatMoqUnitValue(primaryMoq.minQty, primaryMoq.unit),
         }),
       };
     }
@@ -182,7 +185,7 @@ export function generateGroundedReply(rawInput: string): AssistantReply {
       whatsappUrl: buildWhatsAppUrl({
         topic: isDist ? "distributorship" : isBulk ? "bulk" : "pricing",
       }),
-      pageLink: { label: "Browse All 200+ B2B Products", href: "/products" },
+      pageLink: { label: "Browse All 350+ B2B Products", href: "/products" },
     };
   }
 
@@ -195,13 +198,16 @@ export function generateGroundedReply(rawInput: string): AssistantReply {
       ? `${top.categoryName} (${catObj?.hindiName ?? ""}) → ${top.subcategoryName}`
       : `${top.categoryName} (${catObj?.hindiName ?? ""})`;
 
+    const topMoq = getPrimaryMoq(top);
     return {
       title: top.name,
-      text: `${top.name} is available for B2B bulk supply under Category: ${catLabel} (MOQ 5 kg minimum, no upper limit). ${top.verifiedNote} Tap below to request bulk wholesale pricing.`,
+      text: `${top.name} is available under Category: ${catLabel}. ${top.moqLabel}. ${top.verifiedNote}`,
       highlights: [
         `Category: ${catLabel}`,
-        "B2B Minimum Order: 5 kg · Maximum Order: No Limit",
-        "Available in bulk pouches, HDPE drums & private-label packs",
+        top.moqLabel,
+        top.bottlePackaging
+          ? "Bottle Packaging MOQ: 100 Bottles (30 / 60 Tablets Bottle)"
+          : "Bulk dispatch in moisture-sealed packs / HDPE jars",
       ],
       matchedProducts: attachThumbnails(matchedProducts.slice(0, 4)),
       followUpChips: [
@@ -209,12 +215,12 @@ export function generateGroundedReply(rawInput: string): AssistantReply {
         "Bulk & Pricing",
         "Contract Manufacturing",
       ],
-      whatsappLabel: `Get Bulk Quote for ${top.name} (5 kg+)`,
+      whatsappLabel: `Get Quote for ${top.name} (${formatMoqUnitValue(topMoq.minQty, topMoq.unit)}+)`,
       whatsappUrl: buildWhatsAppUrl({
         topic: "bulk",
         productName: top.name,
         categoryName: top.subcategoryName ?? top.categoryName,
-        quantityKg: "5",
+        quantityLabel: formatMoqUnitValue(topMoq.minQty, topMoq.unit),
       }),
       pageLink: {
         label: `View ${top.categoryName} Category`,
@@ -225,23 +231,23 @@ export function generateGroundedReply(rawInput: string): AssistantReply {
 
   // 5. View Products / All Categories overview
   if (
-    /\b(view products|all 7 categories|all categories|categories|catalog|catalogue|list products|product range)\b/.test(
+    /\b(view products|all 7 categories|all 11 categories|all categories|categories|catalog|catalogue|list products|product range)\b/.test(
       q
     ) ||
     q === "products"
   ) {
     return {
-      title: "Ayurco Pharma · 7 Classical Categories (200+ Products)",
-      text: "Explore our authentic Shastrokt Ayurvedic catalogue across 7 classical categories:",
+      title: `Ayurco Pharma · ${CATEGORIES.length} Main Categories (350+ Products)`,
+      text: `Explore our authentic Shastrokt Ayurvedic catalogue across ${CATEGORIES.length} independent main categories:`,
       highlights: CATEGORIES.map(
-        (c) => `${c.name} (${c.hindiName}) — ${c.count} formulations`
+        (c) => `${c.name} (${c.hindiName}) — ${c.count} items · ${c.moqSummary}`
       ),
       followUpChips: [
-        "Bhasma",
+        "Swarna Yukta",
+        "Bahumulya",
+        "Loh / Mandur",
+        "Ras - Rasayan",
         "Vati-Gutika",
-        "Guggul",
-        "Churna",
-        "Gold (Swarna) Range",
       ],
       pageLink: { label: "Open Products Page", href: "/products" },
       whatsappLabel: "Request Full Catalogue on WhatsApp",
@@ -250,11 +256,11 @@ export function generateGroundedReply(rawInput: string): AssistantReply {
   }
 
   // 6. Gold / Swarna Yukta Range
-  if (/\b(gold|swarna|swarnyukt|bahumulya)\b/.test(q)) {
-    const goldItems = PRODUCTS.filter((p) => p.hasGold);
+  if (/\b(gold|swarna|swarnyukt)\b/.test(q)) {
+    const goldItems = PRODUCTS.filter((p) => p.category === "swarna-yukta");
     return {
-      title: "Swarna Yukta Yog & Bahumulya Bhasma",
-      text: `Ayurco Pharma prepares ${goldItems.length} gold and precious gem-enriched classical formulations:`,
+      title: "Swarna Yukta · MOQ 1,000 Tablets / 100 gm Bulk",
+      text: `Ayurco Pharma prepares ${goldItems.length} gold-enriched Swarna Yukta formulations (minimum 1,000 tablets per order or 100 gm bulk; bottle packaging MOQ: 100 bottles):`,
       matchedProducts: attachThumbnails(goldItems.slice(0, 4)),
       followUpChips: [
         "Rasraj Ras",
@@ -262,14 +268,37 @@ export function generateGroundedReply(rawInput: string): AssistantReply {
         "Vrhat Vat Chintamani Ras",
       ],
       pageLink: {
-        label: "Explore Swarna Yukta Yog",
-        href: "/products?category=others&subcategory=swarna-yukta-yog",
+        label: "Explore Swarna Yukta Category",
+        href: "/products?category=swarna-yukta",
       },
-      whatsappLabel: "Enquire About Gold Formulations",
+      whatsappLabel: "Enquire About Swarna Yukta",
       whatsappUrl: buildWhatsAppUrl({
-        topic: "general",
-        customMessage:
-          "Namaste Ayurco Pharma! Please share details about your Swarna Yukta Yog formulations.",
+        topic: "bulk",
+        categoryName: "Swarna Yukta",
+        moqSummary: "MOQ: 1,000 Tablets / 100 gm Bulk · 100 Bottles",
+      }),
+    };
+  }
+
+  // 6a. Bahumulya Range
+  if (/\b(bahumulya|precious|gem|moti|diamond|panna|pukhraj|nilmadi|gomed)\b/.test(q)) {
+    const bahumulyaItems = PRODUCTS.filter((p) => p.category === "bahumulya");
+    return {
+      title: "Bahumulya · Product-Wise Gram MOQs",
+      text: "Each precious Bahumulya Bhasma carries its own minimum order quantity:",
+      highlights: bahumulyaItems.map(
+        (p) => `${p.name} — ${p.moqLabel}`
+      ),
+      matchedProducts: attachThumbnails(bahumulyaItems.slice(0, 4)),
+      pageLink: {
+        label: "Explore Bahumulya Category",
+        href: "/products?category=bahumulya",
+      },
+      whatsappLabel: "Enquire About Bahumulya",
+      whatsappUrl: buildWhatsAppUrl({
+        topic: "bulk",
+        categoryName: "Bahumulya",
+        moqSummary: "Product-wise MOQ (10 gm – 500 gm)",
       }),
     };
   }
@@ -361,7 +390,7 @@ export function generateGroundedReply(rawInput: string): AssistantReply {
       highlights: [
         `Founder: ${FOUNDER.name} (Est. 1995)`,
         `Directors: ${DIRECTORS[0].name} & ${DIRECTORS[1].name}`,
-        "200+ Classical Shastrokt Formulations",
+        "350+ Classical Shastrokt Formulations · 30+ Years Legacy",
       ],
       followUpChips: ["Manufacturing Process", "Contact & Address"],
       pageLink: { label: "Read Our Brand Story", href: "/about" },
@@ -437,11 +466,11 @@ export function generateGroundedReply(rawInput: string): AssistantReply {
   // 12. Helpful fallback
   return {
     title: "Explore Ayurco Pharma",
-    text: `I can share verified details on our 200+ Ayurvedic formulations, our 7 categories, our 6-stage manufacturing process, and company contact details. Tap a quick option below or type any product name:`,
+    text: `I can share verified details on our 350+ Ayurvedic formulations across ${CATEGORIES.length} independent categories, product-specific MOQs, bottle packaging rules, and contact details. Tap a quick option below or type any product name:`,
     followUpChips: [
       "View Products",
-      "About Us",
-      "Get Consultation",
+      "Swarna Yukta",
+      "Bahumulya",
       "Tell me about Abhrak Bhasma",
     ],
     pageLink: { label: "Explore Full Catalogue", href: "/products" },
@@ -457,7 +486,9 @@ function findMatchingProducts(normalizedQuery: string): Product[] {
   if (words.length === 0) return [];
 
   const scored = PRODUCTS.map((product) => {
-    const nameLower = normalize(product.name);
+    const nameLower = normalize(
+      `${product.name} ${(product.aliases ?? []).join(" ")}`
+    );
     const catLower = normalize(
       `${product.categoryName} ${product.subcategoryName ?? ""}`
     );

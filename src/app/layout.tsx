@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     template: "%s",
   },
   description:
-    "Direct B2B manufacturer & wholesale supplier of 200+ classical Shastrokt Ayurvedic formulations in Hathras since 1995. Minimum order 5 kg per formulation with no maximum limit across Bhasma, Vati-Gutika, Guggul, Parpati, Churna, Kupipakva, and Swarna Yukta Yog.",
+    "Direct B2B manufacturer & wholesale supplier of 350+ classical Shastrokt Ayurvedic formulations in Hathras (30+ years since 1995) across 11 main categories including Bhasma, Vati-Gutika, Guggul, Parpati, Churna, Kupipakva, Loh / Mandur, Ras - Rasayan, Bahumulya, and Swarna Yukta. Standard bulk MOQ 5 kg, product-specific MOQs & 100-bottle packaging.",
   keywords: B2B_CORE_KEYWORDS,
   alternates: {
     canonical: "/",
@@ -49,7 +49,7 @@ export const metadata: Metadata = {
     title:
       "Ayurco Pharma | B2B Bulk Ayurvedic Manufacturer & Wholesale (MOQ 5 kg+)",
     description:
-      "Wholesale & third-party contract supply of 200+ classical Ayurvedic formulations. Minimum quantity 5 kg, unlimited bulk capacity.",
+      "Wholesale & third-party contract supply of 350+ classical Ayurvedic formulations (30+ years legacy). Standard bulk MOQ 5 kg with product-specific MOQs.",
     images: [
       {
         url: "/images/brand/background-scene.webp",
@@ -63,7 +63,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Ayurco Pharma | B2B Bulk Ayurveda (MOQ 5 kg+ · No Limit)",
     description:
-      "200+ classical Ayurvedic formulations for wholesale, hospital pharmacies, and contract manufacturing since 1995.",
+      "350+ classical Ayurvedic formulations for wholesale, hospital pharmacies, and contract manufacturing (30+ years since 1995).",
     images: ["/images/brand/background-scene.webp"],
   },
 };

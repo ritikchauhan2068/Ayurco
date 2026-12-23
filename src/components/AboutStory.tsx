@@ -463,7 +463,7 @@ export function AboutStory() {
               href="/products"
               className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-forest-800 px-7 py-3 text-sm font-semibold uppercase tracking-wider text-ivory-50 transition-colors hover:bg-forest-700"
             >
-              <span>Explore Our 200+ Products</span>
+              <span>Explore Our 350+ Products</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
             <a

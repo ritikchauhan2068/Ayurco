@@ -12,22 +12,39 @@ import {
 } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { COMPANY_INFO, buildWhatsAppUrl } from "@/data/company";
+import {
+  BOTTLE_PACKAGING_MOQ,
+  PRODUCTS,
+  formatMoqUnitValue,
+  getPrimaryMoq,
+  matchesProductSearch,
+} from "@/data/products";
 
 const ENQUIRY_TOPICS = [
-  "Bulk Order (5 kg – 50 kg)",
-  "Commercial Wholesale (100 kg – Ton+)",
+  "Bulk Order (Standard 5 kg+)",
+  "Swarna Yukta Order (1,000 Tablets / 100 gm Min)",
+  "Bahumulya Order (Product-wise gm MOQ)",
+  "Bottle Packaging Order (30 / 60 Tab Bottle — 100 Min)",
   "Contract / Private Label Manufacturing",
-  "Distributorship & Institutional Supply",
   "Wholesale Rate Card & Catalogue",
-  "Product Specification & COA",
 ];
+
+type ContactUnit = "kg" | "gm" | "tablets" | "bottles";
+
+const UNIT_MIN_MAP: Record<ContactUnit, { min: number; label: string }> = {
+  kg: { min: 5, label: "kg (Min 5 kg)" },
+  gm: { min: 10, label: "gm (Min 10–500 gm by product)" },
+  tablets: { min: 1000, label: "tablets (Min 1,000 tablets)" },
+  bottles: { min: BOTTLE_PACKAGING_MOQ, label: "bottles (Min 100 bottles)" },
+};
 
 export function ContactSection() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [topic, setTopic] = useState(ENQUIRY_TOPICS[0]);
-  const [quantityKg, setQuantityKg] = useState("25");
+  const [quantityUnit, setQuantityUnit] = useState<ContactUnit>("kg");
+  const [quantityValue, setQuantityValue] = useState("25");
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -35,6 +52,26 @@ export function ContactSection() {
   const [submittedWhatsAppUrl, setSubmittedWhatsAppUrl] = useState<
     string | null
   >(null);
+
+  const handleUnitChange = (nextUnit: ContactUnit) => {
+    setQuantityUnit(nextUnit);
+    setQuantityValue(String(UNIT_MIN_MAP[nextUnit].min));
+    setErrorMsg(null);
+  };
+
+  const handleSubjectChange = (nextSubject: string) => {
+    setSubject(nextSubject);
+    const trimmed = nextSubject.trim();
+    if (!trimmed) return;
+    const matched = PRODUCTS.find((p) => matchesProductSearch(p, trimmed));
+    if (matched && matched.category === "bahumulya") {
+      const primary = getPrimaryMoq(matched);
+      setQuantityUnit("gm");
+      setQuantityValue(String(primary.minQty));
+      setTopic("Bahumulya Order (Product-wise gm MOQ)");
+      setErrorMsg(null);
+    }
+  };
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -45,15 +82,39 @@ export function ContactSection() {
     const cleanPhone = phone.trim();
     const cleanSubject = subject.trim();
     const cleanMessage = message.trim();
-    const qtyNum = Number(quantityKg);
+    const qtyNum = Number(quantityValue);
+    let minReq = UNIT_MIN_MAP[quantityUnit].min;
+    let matchedProductName: string | null = null;
+
+    if (cleanSubject) {
+      const matched = PRODUCTS.find((p) => matchesProductSearch(p, cleanSubject));
+      if (matched) {
+        matchedProductName = matched.name;
+        const primary = getPrimaryMoq(matched);
+        if (matched.category === "bahumulya" && quantityUnit !== "gm") {
+          setErrorMsg(
+            `${matched.name} is a Bahumulya precious Bhasma and must be ordered in gm with a minimum of ${formatMoqUnitValue(primary.minQty, primary.unit)} (no 5 kg bulk minimum).`
+          );
+          return;
+        }
+        const unitOption = matched.moqOptions.find((o) => o.unit === quantityUnit);
+        if (unitOption) {
+          minReq = unitOption.minQty;
+        }
+      }
+    }
 
     if (!cleanName || !cleanEmail || !cleanMessage) {
       setErrorMsg("Name, Email, and Message are required fields.");
       return;
     }
 
-    if (!Number.isFinite(qtyNum) || qtyNum < 5) {
-      setErrorMsg("Minimum B2B bulk quantity is 5 kg (no maximum limit).");
+    if (!Number.isFinite(qtyNum) || !Number.isInteger(qtyNum) || qtyNum < minReq) {
+      setErrorMsg(
+        matchedProductName
+          ? `Minimum order quantity for ${matchedProductName} is ${minReq.toLocaleString("en-IN")} ${quantityUnit}. Please increase the quantity to proceed.`
+          : `Minimum order quantity for ${quantityUnit} orders is ${minReq.toLocaleString("en-IN")} ${quantityUnit}.`
+      );
       return;
     }
 
@@ -65,9 +126,9 @@ export function ContactSection() {
 
     setSubmitting(true);
     const formattedWhatsApp = [
-      "Namaste Ayurco Pharma! (B2B Bulk Enquiry)",
+      "Namaste Ayurco Pharma! (B2B Wholesale Enquiry)",
       `Enquiry Type: ${topic}`,
-      `Estimated Quantity: ${qtyNum} kg (MOQ 5 kg+, No Limit)`,
+      `Estimated Quantity: ${qtyNum.toLocaleString("en-IN")} ${quantityUnit}`,
       `Name / Company: ${cleanName}`,
       cleanPhone ? `Phone: ${cleanPhone}` : null,
       `Email: ${cleanEmail}`,
@@ -87,9 +148,9 @@ export function ContactSection() {
 
   const directWhatsAppPreview = buildWhatsAppUrl({
     customMessage: [
-      "Namaste Ayurco Pharma! (B2B Bulk Enquiry)",
+      "Namaste Ayurco Pharma! (B2B Wholesale Enquiry)",
       `Enquiry Type: ${topic}`,
-      quantityKg ? `Estimated Quantity: ${quantityKg} kg` : null,
+      quantityValue ? `Estimated Quantity: ${quantityValue} ${quantityUnit}` : null,
       name ? `Name / Company: ${name}` : null,
       phone ? `Phone: ${phone}` : null,
       email ? `Email: ${email}` : null,
@@ -425,23 +486,46 @@ export function ContactSection() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
+                    <div>
+                      <label
+                        htmlFor="contact-unit"
+                        className="block text-xs font-semibold uppercase tracking-wider text-forest-900"
+                      >
+                        Order Unit
+                      </label>
+                      <select
+                        id="contact-unit"
+                        value={quantityUnit}
+                        onChange={(e) =>
+                          handleUnitChange(e.target.value as ContactUnit)
+                        }
+                        className="mt-1.5 w-full rounded-xl border border-forest-800/20 bg-ivory-50 px-3.5 py-3 text-sm text-ink-900 focus:border-forest-800 focus:outline-none focus:ring-2 focus:ring-gold-400/50"
+                      >
+                        {(Object.keys(UNIT_MIN_MAP) as ContactUnit[]).map((u) => (
+                          <option key={u} value={u}>
+                            {UNIT_MIN_MAP[u].label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
                     <div>
                       <label
                         htmlFor="contact-qty"
                         className="block text-xs font-semibold uppercase tracking-wider text-forest-900"
                       >
-                        Estimated Quantity (kg · Min 5 kg, No Limit){" "}
+                        Quantity ({quantityUnit}){" "}
                         <span className="text-red-600">*</span>
                       </label>
                       <input
                         id="contact-qty"
                         type="number"
-                        min={5}
+                        min={UNIT_MIN_MAP[quantityUnit].min}
                         step="1"
                         required
-                        value={quantityKg}
-                        onChange={(e) => setQuantityKg(e.target.value)}
+                        value={quantityValue}
+                        onChange={(e) => setQuantityValue(e.target.value)}
                         className="mt-1.5 w-full rounded-xl border border-forest-800/20 bg-ivory-50 px-4 py-3 text-sm font-semibold text-ink-900 tabular-nums focus:border-forest-800 focus:outline-none focus:ring-2 focus:ring-gold-400/50"
                       />
                     </div>
@@ -451,14 +535,14 @@ export function ContactSection() {
                         htmlFor="contact-subject"
                         className="block text-xs font-semibold uppercase tracking-wider text-forest-900"
                       >
-                        Formulation / Product Name
+                        Formulation / Product
                       </label>
                       <input
                         id="contact-subject"
                         type="text"
                         value={subject}
-                        onChange={(e) => setSubject(e.target.value)}
-                        placeholder="e.g. Triphala Churna, Rasraj Ras"
+                        onChange={(e) => handleSubjectChange(e.target.value)}
+                        placeholder="e.g. Swarna Bhasma, Rasraj Ras"
                         className="mt-1.5 w-full rounded-xl border border-forest-800/20 bg-ivory-50 px-4 py-3 text-sm text-ink-900 focus:border-forest-800 focus:outline-none focus:ring-2 focus:ring-gold-400/50"
                       />
                     </div>

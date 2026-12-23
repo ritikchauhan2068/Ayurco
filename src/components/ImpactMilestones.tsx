@@ -8,8 +8,8 @@ export interface MilestoneStat {
 }
 
 export const IMPACT_MILESTONES: MilestoneStat[] = [
-  { value: "45+", label: "Years of Legacy" },
-  { value: "200+", label: "Products" },
+  { value: "30+", label: "Years of Legacy" },
+  { value: "350+", label: "Products" },
   { value: "30+", label: "Company Collaborations" },
   { value: "150+", label: "Doctors & Vaidyas" },
   { value: "20+", label: "Startup Collaborations" },

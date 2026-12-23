@@ -131,9 +131,10 @@ export function CinematicHero() {
             </h1>
 
             <p className="text-sm leading-relaxed text-ink-700 sm:text-base md:text-xs lg:text-[13px] md:leading-snug">
-              Direct factory B2B wholesale &amp; contract supply of 200+
-              classical Ayurvedic formulations since 1995. Minimum order 5 kg
-              per formulation with no upper limit.
+              Direct factory B2B wholesale &amp; contract supply of 350+
+              classical Ayurvedic formulations (30+ years since 1995). Minimum
+              order 5 kg bulk, with product-wise MOQs for Swarna Yukta &amp;
+              Bahumulya.
             </p>
 
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center md:grid md:grid-cols-2 md:gap-2">

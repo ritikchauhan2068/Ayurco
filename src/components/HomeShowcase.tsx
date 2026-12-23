@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { m } from "framer-motion";
 import {
+  AlertCircle,
   ArrowRight,
   Building2,
   CheckCircle2,
@@ -30,42 +31,46 @@ import {
   buildWhatsAppUrl,
 } from "@/data/company";
 import {
+  BOTTLE_PACKAGING_MOQ,
+  BOTTLE_PACKAGING_OPTIONS,
   CATEGORIES,
   PRODUCTS,
   type CategorySlug,
   type Product,
+  formatMoqUnitValue,
+  getPrimaryMoq,
 } from "@/data/products";
 
 const MARQUEE_LABELS = [
-  "MOQ 5 kg Minimum",
-  "No Maximum Order Limit",
-  "Bulk Bhasma",
-  "Bulk Vati-Gutika",
-  "Bulk Guggul",
-  "Parpati Kalpa",
-  "Bulk Churna",
-  "Kupipakva Rasayan",
-  "Swarna Yukta Yog",
+  "MOQ 5 kg Standard Bulk",
+  "Swarna Yukta: 1,000 Tab / 100 gm",
+  "Bahumulya: 10–500 gm MOQ",
+  "Bottle Pack MOQ: 100 Bottles",
+  "Loh / Mandur",
+  "Ras - Rasayan",
+  "Bhasma & Vati-Gutika",
+  "Guggul & Parpati",
+  "Churna & Kupipakva",
   "Private Label & OEM",
 ];
 
 const B2B_TRADE_SPECS = [
   {
     code: "01",
-    title: "5 kg Minimum Order",
-    detail: "Accessible 5 kg MOQ per classical or custom formulation.",
+    title: "5 kg Bulk MOQ",
+    detail: "Standard classical bulk starts at 5 kg per formulation with no upper limit.",
     Icon: Scale,
   },
   {
     code: "02",
-    title: "No Maximum Limit",
-    detail: "Order 5 kg trial runs, 50 kg drums, or multi-ton commercial lots.",
+    title: "Swarna Yukta & Bahumulya",
+    detail: "Swarna Yukta: 1,000 tabs / 100 gm min. Bahumulya: 10–500 gm product-wise.",
     Icon: InfinityIcon,
   },
   {
     code: "03",
-    title: "Bulk & Private-Label Formats",
-    detail: "5 kg foil pouches, 25–50 kg HDPE drums, loose lots & retail packs.",
+    title: "100 Bottles Packaging MOQ",
+    detail: "30 Tablets Bottle & 60 Tablets Bottle packing available from 100 bottles min.",
     Icon: PackageCheck,
   },
   {
@@ -76,14 +81,12 @@ const B2B_TRADE_SPECS = [
   },
 ];
 
-const PACKAGING_FORMATS = [
-  "5 kg Moisture-Sealed Foil Pouch",
+const BULK_PACKAGING_FORMATS = [
+  "Moisture-Sealed Foil Pouch (Bulk)",
   "25 kg / 50 kg Bulk HDPE Drum",
   "Bulk Loose (Unpacked Commercial Lot)",
-  "Third-Party Private Label Bottles / Jars",
+  "Custom Private Label Container",
 ];
-
-const QUANTITY_PRESETS = [5, 10, 25, 50, 100, 500, 1000];
 
 const revealUp = {
   hidden: { opacity: 0, y: 24 },
@@ -97,14 +100,15 @@ const revealUp = {
 export function HomeShowcase() {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
-  // Interactive B2B Bulk RFQ Builder state
+  // Interactive B2B Bulk RFQ Builder state (product-specific MOQ aware)
   const [rfqCategory, setRfqCategory] = useState<"all" | CategorySlug>("all");
-  const [rfqProductName, setRfqProductName] = useState<string>(
-    PRODUCTS[0]?.name ?? "Triphala Churna"
+  const [rfqProductId, setRfqProductId] = useState<string>(
+    PRODUCTS[0]?.id ?? "abhrak-bhasma"
   );
-  const [rfqQuantityKg, setRfqQuantityKg] = useState<string>("25");
-  const [rfqPackaging, setRfqPackaging] = useState<string>(
-    PACKAGING_FORMATS[0]
+  const [rfqOrderChoice, setRfqOrderChoice] = useState<string>("bulk-kg");
+  const [rfqQuantity, setRfqQuantity] = useState<string>("25");
+  const [rfqBulkFormat, setRfqBulkFormat] = useState<string>(
+    BULK_PACKAGING_FORMATS[0]
   );
   const [rfqCompany, setRfqCompany] = useState<string>("");
 
@@ -113,33 +117,100 @@ export function HomeShowcase() {
     return PRODUCTS.filter((p) => p.category === rfqCategory);
   }, [rfqCategory]);
 
-  const numericQty = Number(rfqQuantityKg);
-  const isQtyValid = Number.isFinite(numericQty) && numericQty >= 5;
-  const effectiveQty = isQtyValid ? String(numericQty) : "5";
+  const activeProduct = useMemo(() => {
+    return (
+      filteredRfqProducts.find((p) => p.id === rfqProductId) ??
+      filteredRfqProducts[0] ??
+      PRODUCTS[0]
+    );
+  }, [filteredRfqProducts, rfqProductId]);
 
-  const activeCategoryName = useMemo(() => {
-    const matched = PRODUCTS.find((p) => p.name === rfqProductName);
-    if (matched) return matched.subcategoryName ?? matched.categoryName;
-    if (rfqCategory !== "all") {
-      return CATEGORIES.find((c) => c.slug === rfqCategory)?.name;
-    }
-    return "Bulk Ayurvedic Supply";
-  }, [rfqProductName, rfqCategory]);
+  const hasNativeBottlePackaging = Boolean(
+    activeProduct.bottlePackaging && activeProduct.bottlePackaging.length > 0
+  );
+
+  const unitChoices = useMemo(() => {
+    return activeProduct.moqOptions.map((opt) => ({
+      id: `moq:${opt.id}`,
+      label: opt.label,
+      unit: opt.unit,
+      unitLabel: opt.unitLabel,
+      minQty: opt.minQty,
+      presets: opt.presets,
+      isBottle: false as const,
+    }));
+  }, [activeProduct]);
+
+  const bottleChoices = useMemo(() => {
+    const source = hasNativeBottlePackaging
+      ? activeProduct.bottlePackaging!
+      : BOTTLE_PACKAGING_OPTIONS;
+    // Show 60 Tablets Bottle first, then 30 Tablets Bottle
+    const ordered = [...source].sort(
+      (a, b) => b.tabletsPerBottle - a.tabletsPerBottle
+    );
+    return ordered.map((pack) => ({
+      id: `bottle:${pack.id}`,
+      label: pack.label,
+      tabletsPerBottle: pack.tabletsPerBottle,
+      unit: "bottles" as const,
+      unitLabel: "bottles",
+      minQty: pack.minBottles,
+      presets: pack.presets,
+      isBottle: true as const,
+    }));
+  }, [activeProduct, hasNativeBottlePackaging]);
+
+  const isBahumulya = activeProduct.category === "bahumulya";
+
+  const availableChoices = useMemo(() => {
+    return isBahumulya ? unitChoices : [...unitChoices, ...bottleChoices];
+  }, [isBahumulya, unitChoices, bottleChoices]);
+
+  const activeChoice = useMemo(() => {
+    return (
+      availableChoices.find((c) => c.id === rfqOrderChoice) ??
+      availableChoices[0]
+    );
+  }, [availableChoices, rfqOrderChoice]);
+
+  const numericQty = Number(rfqQuantity);
+  const isQtyValid =
+    rfqQuantity.trim() !== "" &&
+    Number.isFinite(numericQty) &&
+    Number.isInteger(numericQty) &&
+    numericQty >= activeChoice.minQty;
+
+  const qtyError = !isQtyValid
+    ? activeChoice.isBottle
+      ? `Minimum packaging order for ${activeChoice.label} is ${activeChoice.minQty} bottles.`
+      : `Minimum order quantity for ${activeProduct.name} (${activeChoice.label}) is ${formatMoqUnitValue(activeChoice.minQty, activeChoice.unit)}.`
+    : null;
 
   const rfqWhatsAppUrl = useMemo(() => {
     const companyLine = rfqCompany.trim()
       ? `\nCompany / Clinic: *${rfqCompany.trim()}*`
       : "";
+    const packLine = activeChoice.isBottle
+      ? `${activeChoice.label} (Packaging MOQ: ${activeChoice.minQty} Bottles)`
+      : `${activeChoice.label} · ${rfqBulkFormat}`;
     return buildWhatsAppUrl({
-      customMessage: `Namaste Ayurco Pharma! B2B Bulk Wholesale Enquiry:\nProduct: *${rfqProductName}* (${activeCategoryName})\nQuantity: *${effectiveQty} kg* (MOQ 5 kg+, No Upper Limit)\nPackaging Format: ${rfqPackaging}${companyLine}\nPlease share wholesale per-kg quotation & dispatch timeline.`,
+      customMessage: `Namaste Ayurco Pharma! B2B Wholesale Enquiry:\nProduct: *${activeProduct.name}* (${activeProduct.categoryName})\nQuantity: *${formatMoqUnitValue(numericQty, activeChoice.unit)}*\nPackaging Format: ${packLine}${companyLine}\nPlease share wholesale quotation & dispatch timeline.`,
     });
   }, [
-    rfqProductName,
-    activeCategoryName,
-    effectiveQty,
-    rfqPackaging,
+    activeProduct,
+    activeChoice,
+    numericQty,
+    rfqBulkFormat,
     rfqCompany,
   ]);
+
+  const syncProductDefaults = (product: Product) => {
+    const firstMoq = getPrimaryMoq(product);
+    setRfqProductId(product.id);
+    setRfqOrderChoice(`moq:${firstMoq.id}`);
+    setRfqQuantity(String(firstMoq.minQty));
+  };
 
   const handleCategoryChange = (nextCat: "all" | CategorySlug) => {
     setRfqCategory(nextCat);
@@ -147,9 +218,20 @@ export function HomeShowcase() {
       nextCat === "all"
         ? PRODUCTS
         : PRODUCTS.filter((p) => p.category === nextCat);
-    if (pool.length > 0 && !pool.some((p) => p.name === rfqProductName)) {
-      setRfqProductName(pool[0].name);
+    if (pool.length > 0 && !pool.some((p) => p.id === rfqProductId)) {
+      syncProductDefaults(pool[0]);
     }
+  };
+
+  const handleProductChange = (nextProductId: string) => {
+    const found = PRODUCTS.find((p) => p.id === nextProductId);
+    if (found) syncProductDefaults(found);
+  };
+
+  const handleChoiceChange = (nextChoiceId: string) => {
+    setRfqOrderChoice(nextChoiceId);
+    const choice = availableChoices.find((c) => c.id === nextChoiceId);
+    if (choice) setRfqQuantity(String(choice.minQty));
   };
 
   return (
@@ -254,7 +336,7 @@ export function HomeShowcase() {
             whileInView="visible"
             viewport={{ once: true, amount: 0.15 }}
             variants={revealUp}
-            className="lg:col-span-7 space-y-6"
+            className="space-y-6 lg:col-span-7"
           >
             <span className="inline-block text-xs font-semibold uppercase tracking-[0.22em] text-gold-600">
               Classical Lineage · Commercial B2B Reliability
@@ -274,11 +356,11 @@ export function HomeShowcase() {
             <p className="text-base leading-relaxed text-ink-700">
               Since 1995, Ayurco Pharma has bridged Gurukul Vaidya discipline
               with scalable B2B production in Hathras — supplying wholesale
-              buyers, Ayurvedic startups, hospitals, and pharmacies from a{" "}
+              buyers, Ayurvedic startups, hospitals, and pharmacies across{" "}
               <strong className="text-forest-950">
-                5 kg minimum order to unlimited commercial tonnage
-              </strong>
-              .
+                {CATEGORIES.length} independent classical categories
+              </strong>{" "}
+              with transparent product-wise MOQs.
             </p>
 
             <blockquote className="rounded-2xl border border-gold-500/35 bg-ivory-100/90 px-6 py-4">
@@ -346,47 +428,69 @@ export function HomeShowcase() {
                   id="b2b-rfq-heading"
                   className="mt-2 font-serif text-3xl font-semibold text-forest-950 text-balance sm:text-4xl"
                 >
-                  Order Bulk Formulations From 5 kg — With Zero Upper Limit
+                  Product-Specific MOQs &amp; Custom Bottle Packaging
                 </h2>
                 <p className="mt-3 text-sm leading-relaxed text-ink-700 sm:text-base">
-                  Whether your pharmacy needs a 5 kg trial batch of a single
-                  Churna or your brand requires 2,000+ kg monthly supply across
-                  Bhasma, Guggul, Vati-Gutika, and Kupipakva, build your bulk
-                  enquiry instantly below.
+                  Configure your order across all {CATEGORIES.length} main
+                  categories. Standard bulk starts at 5 kg with no upper limit;
+                  Swarna Yukta, Bahumulya, and bottle packaging follow dedicated
+                  minimums validated automatically before enquiry.
                 </p>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
-                <div className="rounded-2xl border border-forest-800/12 bg-white p-5">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-ink-500">
-                    Minimum Order (MOQ)
+                <div className="rounded-2xl border border-forest-800/12 bg-white p-4">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-500">
+                    Standard Bulk
                   </p>
-                  <p className="mt-1 font-serif text-3xl font-bold text-forest-900 tabular-nums">
-                    5 kg
+                  <p className="mt-1 font-serif text-2xl font-bold text-forest-900 tabular-nums">
+                    5 kg+
                   </p>
-                  <p className="mt-1 text-xs text-ink-500">
-                    Per formulation SKU
+                  <p className="mt-0.5 text-[11px] text-ink-500">
+                    No upper limit
                   </p>
                 </div>
-                <div className="rounded-2xl border border-gold-500/35 bg-forest-950 p-5 text-ivory-50">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-gold-300">
-                    Maximum Order
+                <div className="rounded-2xl border border-forest-800/12 bg-white p-4">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-500">
+                    Bottle Packing
                   </p>
-                  <p className="mt-1 font-serif text-3xl font-bold text-ivory-50">
-                    No Limit
+                  <p className="mt-1 font-serif text-2xl font-bold text-forest-900 tabular-nums">
+                    {BOTTLE_PACKAGING_MOQ} Min
                   </p>
-                  <p className="mt-1 text-xs text-ivory-200/75">
-                    5 kg to multi-ton lots
+                  <p className="mt-0.5 text-[11px] text-ink-500">
+                    30 / 60 Tablets Bottle
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-gold-500/35 bg-forest-950 p-4 text-ivory-50">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-gold-300">
+                    Swarna Yukta
+                  </p>
+                  <p className="mt-1 font-serif text-xl font-bold text-ivory-50 tabular-nums">
+                    1,000 Tab
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-ivory-200/75">
+                    Or 100 gm bulk min
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-gold-500/35 bg-forest-950 p-4 text-ivory-50">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-gold-300">
+                    Bahumulya
+                  </p>
+                  <p className="mt-1 font-serif text-xl font-bold text-ivory-50 tabular-nums">
+                    10–500 gm
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-ivory-200/75">
+                    Product-wise Bhasma MOQ
                   </p>
                 </div>
               </div>
 
-              <div className="space-y-2.5 border-t border-forest-800/10 pt-5 text-sm text-ink-700">
+              <div className="space-y-2 border-t border-forest-800/10 pt-5 text-sm text-ink-700">
                 <p className="font-semibold text-forest-950">
-                  Included With Every B2B Bulk Consignment:
+                  Included With Every B2B Consignment:
                 </p>
                 <p>· Batch number, manufacturing date &amp; Shastrokt reference</p>
-                <p>· Bulk HDPE drums, 5 kg foil packs, or private-label jars</p>
+                <p>· 30 / 60-tablet bottles (100 min), foil packs &amp; HDPE drums</p>
                 <p>· Pan-India surface/express logistics from Hathras, UP</p>
               </div>
             </div>
@@ -400,12 +504,12 @@ export function HomeShowcase() {
                       Instant B2B Bulk Quote Builder
                     </h3>
                     <p className="text-xs text-ink-500">
-                      Select any classical formulation, quantity (min. 5 kg, no
-                      limit), and supply format.
+                      Minimum quantity updates automatically per product &amp;
+                      packaging type.
                     </p>
                   </div>
-                  <span className="text-xs font-semibold uppercase tracking-wider text-botanical-600 tabular-nums">
-                    MOQ: 5 kg+
+                  <span className="text-xs font-semibold uppercase tracking-wider text-botanical-600">
+                    {activeProduct.moqLabel}
                   </span>
                 </div>
 
@@ -429,7 +533,7 @@ export function HomeShowcase() {
                         className="mt-1.5 w-full rounded-xl border border-forest-800/20 bg-ivory-50 px-3.5 py-3 text-sm text-ink-900 focus:border-forest-800 focus:outline-none focus:ring-2 focus:ring-gold-400/50"
                       >
                         <option value="all">
-                          All 7 Classical Categories (200+ Range)
+                          All {CATEGORIES.length} Main Categories (350+ Range)
                         </option>
                         {CATEGORIES.map((cat) => (
                           <option key={cat.slug} value={cat.slug}>
@@ -448,17 +552,128 @@ export function HomeShowcase() {
                       </label>
                       <select
                         id="rfq-product"
-                        value={rfqProductName}
-                        onChange={(e) => setRfqProductName(e.target.value)}
+                        value={activeProduct.id}
+                        onChange={(e) => handleProductChange(e.target.value)}
                         className="mt-1.5 w-full rounded-xl border border-forest-800/20 bg-ivory-50 px-3.5 py-3 text-sm text-ink-900 focus:border-forest-800 focus:outline-none focus:ring-2 focus:ring-gold-400/50"
                       >
                         {filteredRfqProducts.map((product) => (
-                          <option key={product.id} value={product.name}>
-                            {product.name}
+                          <option key={product.id} value={product.id}>
+                            {product.name} ({product.moqLabel.replace(/^MOQ:\s*/i, "")})
                           </option>
                         ))}
                       </select>
                     </div>
+                  </div>
+
+                  {/* Unit / Packaging Choice */}
+                  <div className="space-y-3">
+                    <p className="block text-xs font-semibold uppercase tracking-wider text-forest-900">
+                      3. Order Unit / Bottle Packaging
+                    </p>
+
+                    <div className="flex flex-wrap gap-2">
+                      {unitChoices.map((choice) => {
+                        const active = activeChoice.id === choice.id;
+                        return (
+                          <button
+                            key={choice.id}
+                            type="button"
+                            onClick={() => handleChoiceChange(choice.id)}
+                            className={`rounded-xl border px-3 py-2 text-left text-xs font-semibold transition-colors ${
+                              active
+                                ? "border-forest-800 bg-forest-800 text-ivory-50"
+                                : "border-forest-800/15 bg-ivory-50 text-forest-900 hover:bg-ivory-200"
+                            }`}
+                          >
+                            <span className="block">{choice.label}</span>
+                            <span
+                              className={`block text-[10px] font-medium ${
+                                active ? "text-gold-300" : "text-gold-600"
+                              }`}
+                            >
+                              Min {formatMoqUnitValue(choice.minQty, choice.unit)}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {isBahumulya ? (
+                      <div className="rounded-2xl border border-gold-500/40 bg-ivory-50/90 p-3 text-xs text-ink-700">
+                        <p className="font-semibold text-forest-950">
+                          Bahumulya Precious Bhasma · Exact Gram MOQ
+                        </p>
+                        <p className="mt-0.5 text-[11px] text-ink-600">
+                          {activeProduct.name} is sold by weight in grams with a minimum order of{" "}
+                          <strong className="text-gold-700">
+                            {formatMoqUnitValue(
+                              getPrimaryMoq(activeProduct).minQty,
+                              getPrimaryMoq(activeProduct).unit
+                            )}
+                          </strong>{" "}
+                          (no 5 kg bulk minimum applies).
+                        </p>
+                      </div>
+                    ) : (
+                      /* Always-visible Bottle Packaging Part */
+                      <div className="rounded-2xl border border-gold-500/35 bg-ivory-50/90 p-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-forest-950">
+                            <PackageCheck
+                              className="h-3.5 w-3.5 text-gold-600"
+                              aria-hidden="true"
+                            />
+                            <span>Packaging · MOQ {BOTTLE_PACKAGING_MOQ} Bottles</span>
+                          </p>
+                          {!hasNativeBottlePackaging && (
+                            <Link
+                              href="/products?category=swarna-yukta"
+                              className="text-[10px] font-semibold text-gold-700 underline decoration-gold-500/50 underline-offset-2 hover:text-forest-900"
+                            >
+                              Tablet products →
+                            </Link>
+                          )}
+                        </div>
+                        <div className="mt-2 grid grid-cols-2 gap-2">
+                          {bottleChoices.map((choice) => {
+                            const active = activeChoice.id === choice.id;
+                            return (
+                              <button
+                                key={choice.id}
+                                type="button"
+                                onClick={() => handleChoiceChange(choice.id)}
+                                className={`rounded-xl border px-3 py-2 text-left text-xs font-semibold transition-colors ${
+                                  active
+                                    ? "border-forest-800 bg-forest-800 text-ivory-50"
+                                    : "border-forest-800/15 bg-white text-forest-900 hover:border-gold-500/50 hover:bg-ivory-100"
+                                }`}
+                              >
+                                <span className="block">{choice.label}</span>
+                                <span
+                                  className={`block text-[10px] font-medium ${
+                                    active ? "text-gold-300" : "text-gold-600"
+                                  }`}
+                                >
+                                  Min {choice.minQty} Bottles
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                        {activeChoice.isBottle && !hasNativeBottlePackaging && (
+                          <p className="mt-2 text-[11px] text-ink-600">
+                            Bottle packing (30 / 60 tabs) is standard on tablet formulations — enquiry will be noted for custom packing review.
+                          </p>
+                        )}
+                      </div>
+                    )}
+
+                    <Link
+                      href="/products"
+                      className="inline-flex items-center justify-center rounded-xl border border-forest-800/20 bg-ivory-50 px-5 py-2.5 text-xs font-semibold text-forest-950 transition-colors hover:border-gold-500/60 hover:bg-forest-800 hover:text-ivory-50"
+                    >
+                      All Products
+                    </Link>
                   </div>
 
                   <div>
@@ -467,30 +682,29 @@ export function HomeShowcase() {
                         htmlFor="rfq-qty"
                         className="block text-xs font-semibold uppercase tracking-wider text-forest-900"
                       >
-                        3. Bulk Quantity in kg (Min. 5 kg · No Max Limit)
+                        4. Quantity in {activeChoice.unitLabel} (Min.{" "}
+                        {activeChoice.minQty.toLocaleString("en-IN")})
                       </label>
-                      {!isQtyValid && (
-                        <span className="text-xs font-medium text-red-700">
-                          Minimum B2B quantity is 5 kg
-                        </span>
-                      )}
+                      <span className="text-[11px] font-medium text-gold-600">
+                        No upper limit
+                      </span>
                     </div>
 
                     <div className="mt-2 flex flex-wrap gap-2">
-                      {QUANTITY_PRESETS.map((preset) => {
-                        const active = Number(rfqQuantityKg) === preset;
+                      {activeChoice.presets.map((preset) => {
+                        const active = isQtyValid && numericQty === preset;
                         return (
                           <button
                             key={preset}
                             type="button"
-                            onClick={() => setRfqQuantityKg(String(preset))}
+                            onClick={() => setRfqQuantity(String(preset))}
                             className={`rounded-lg border px-3 py-1.5 text-xs font-semibold tabular-nums transition-colors whitespace-nowrap ${
                               active
                                 ? "border-forest-800 bg-forest-800 text-ivory-50"
                                 : "border-forest-800/15 bg-ivory-50 text-forest-900 hover:bg-ivory-200"
                             }`}
                           >
-                            {preset === 1000 ? "1,000+ kg" : `${preset} kg`}
+                            {formatMoqUnitValue(preset, activeChoice.unit)}
                           </button>
                         );
                       })}
@@ -499,43 +713,59 @@ export function HomeShowcase() {
                     <input
                       id="rfq-qty"
                       type="number"
-                      min={5}
+                      min={activeChoice.minQty}
                       step={1}
-                      value={rfqQuantityKg}
-                      onChange={(e) => setRfqQuantityKg(e.target.value)}
-                      placeholder="Enter any quantity from 5 kg upwards..."
-                      className="mt-2.5 w-full rounded-xl border border-forest-800/20 bg-ivory-50 px-4 py-3 text-sm font-semibold text-ink-900 tabular-nums focus:border-forest-800 focus:outline-none focus:ring-2 focus:ring-gold-400/50"
+                      value={rfqQuantity}
+                      aria-invalid={!isQtyValid}
+                      onChange={(e) => setRfqQuantity(e.target.value)}
+                      placeholder={`Enter minimum ${activeChoice.minQty}...`}
+                      className={`mt-2.5 w-full rounded-xl border px-4 py-3 text-sm font-semibold text-ink-900 tabular-nums focus:outline-none focus:ring-2 ${
+                        qtyError
+                          ? "border-red-400 bg-red-50 focus:border-red-500 focus:ring-red-300"
+                          : "border-forest-800/20 bg-ivory-50 focus:border-forest-800 focus:ring-gold-400/50"
+                      }`}
                     />
+                    {qtyError && (
+                      <p
+                        role="alert"
+                        className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-red-700"
+                      >
+                        <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span>{qtyError}</span>
+                      </p>
+                    )}
                   </div>
 
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div>
-                      <label
-                        htmlFor="rfq-packaging"
-                        className="block text-xs font-semibold uppercase tracking-wider text-forest-900"
-                      >
-                        4. Packaging / Supply Format
-                      </label>
-                      <select
-                        id="rfq-packaging"
-                        value={rfqPackaging}
-                        onChange={(e) => setRfqPackaging(e.target.value)}
-                        className="mt-1.5 w-full rounded-xl border border-forest-800/20 bg-ivory-50 px-3.5 py-3 text-sm text-ink-900 focus:border-forest-800 focus:outline-none focus:ring-2 focus:ring-gold-400/50"
-                      >
-                        {PACKAGING_FORMATS.map((fmt) => (
-                          <option key={fmt} value={fmt}>
-                            {fmt}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
+                    {!activeChoice.isBottle && (
+                      <div>
+                        <label
+                          htmlFor="rfq-packaging"
+                          className="block text-xs font-semibold uppercase tracking-wider text-forest-900"
+                        >
+                          5. Bulk Dispatch Format
+                        </label>
+                        <select
+                          id="rfq-packaging"
+                          value={rfqBulkFormat}
+                          onChange={(e) => setRfqBulkFormat(e.target.value)}
+                          className="mt-1.5 w-full rounded-xl border border-forest-800/20 bg-ivory-50 px-3.5 py-3 text-sm text-ink-900 focus:border-forest-800 focus:outline-none focus:ring-2 focus:ring-gold-400/50"
+                        >
+                          {BULK_PACKAGING_FORMATS.map((fmt) => (
+                            <option key={fmt} value={fmt}>
+                              {fmt}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
 
-                    <div>
+                    <div className={activeChoice.isBottle ? "sm:col-span-2" : ""}>
                       <label
                         htmlFor="rfq-company"
                         className="block text-xs font-semibold uppercase tracking-wider text-forest-900"
                       >
-                        5. Company / Clinic Name (Optional)
+                        {activeChoice.isBottle ? "5" : "6"}. Company / Clinic Name (Optional)
                       </label>
                       <input
                         id="rfq-company"
@@ -549,27 +779,41 @@ export function HomeShowcase() {
                   </div>
 
                   <div className="flex flex-col gap-3 pt-2 sm:flex-row">
-                    <a
-                      href={rfqWhatsAppUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-full bg-forest-800 px-6 py-3 text-sm font-semibold uppercase tracking-wider text-ivory-50 shadow-sm transition-colors hover:bg-forest-700"
-                    >
-                      <MessageCircle
-                        className="h-4 w-4 text-gold-300"
-                        aria-hidden="true"
-                      />
-                      <span>
-                        Request {effectiveQty} kg Bulk Quote on WhatsApp
-                      </span>
-                    </a>
-                    <Link
-                      href={`/products?q=${encodeURIComponent(rfqProductName)}`}
+                    {isQtyValid ? (
+                      <a
+                        href={rfqWhatsAppUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-full bg-forest-800 px-6 py-3 text-sm font-semibold uppercase tracking-wider text-ivory-50 shadow-sm transition-colors hover:bg-forest-700"
+                      >
+                        <MessageCircle
+                          className="h-4 w-4 text-gold-300"
+                          aria-hidden="true"
+                        />
+                        <span>
+                          Request Quote ({formatMoqUnitValue(numericQty, activeChoice.unit)})
+                        </span>
+                      </a>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled
+                        className="inline-flex min-h-[48px] flex-1 cursor-not-allowed items-center justify-center gap-2 rounded-full bg-ink-200 px-6 py-3 text-xs font-semibold uppercase tracking-wider text-ink-500"
+                      >
+                        <AlertCircle className="h-4 w-4" aria-hidden="true" />
+                        <span>
+                          Minimum {formatMoqUnitValue(activeChoice.minQty, activeChoice.unit)} Required
+                        </span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setSelectedProduct(activeProduct)}
                       className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-forest-800/25 bg-ivory-50 px-6 py-3 text-xs font-semibold uppercase tracking-wider text-forest-900 transition-colors hover:bg-ivory-200 whitespace-nowrap"
                     >
-                      <span>Inspect Formulation</span>
+                      <span>Product Details</span>
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </Link>
+                    </button>
                   </div>
                 </div>
               </div>
@@ -578,7 +822,7 @@ export function HomeShowcase() {
         </div>
       </section>
 
-      {/* Moving 3D Product Flashcards & Bulk Category Explorer */}
+      {/* Moving 3D Product Flashcards & 11-Category Explorer */}
       <section
         aria-labelledby="featured-products-heading"
         className="bg-ivory-linen py-20 sm:py-24"
@@ -587,7 +831,7 @@ export function HomeShowcase() {
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div className="max-w-2xl">
               <span className="text-xs font-semibold uppercase tracking-[0.22em] text-gold-600">
-                Wholesale Product Spotlight · MOQ 5 kg+
+                Wholesale Product Spotlight · Product-Wise MOQs
               </span>
               <h2
                 id="featured-products-heading"
@@ -596,16 +840,16 @@ export function HomeShowcase() {
                 High-Demand Bulk Formulations
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-ink-700 sm:text-base">
-                Flagship Swarna-enriched Rasayanas, Gugguls, and Vati
-                preparations available for 5 kg+ bulk orders, commercial drums,
-                and private-label filling.
+                Flagship Swarna Yukta Rasayanas, Gugguls, and Vati preparations
+                available in bulk quantities and 30 / 60-tablet bottles (MOQ 100
+                bottles).
               </p>
             </div>
             <Link
               href="/products"
               className="inline-flex shrink-0 items-center gap-2 rounded-full border border-forest-800/20 bg-white px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-forest-900 shadow-sm transition-colors hover:bg-forest-800 hover:text-ivory-50"
             >
-              <span>Browse All 200+ Bulk Products</span>
+              <span>Browse All 350+ Bulk Products</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
@@ -614,12 +858,12 @@ export function HomeShowcase() {
             <ProductFlashcards onViewDetails={setSelectedProduct} />
           </div>
 
-          {/* 7 Classical Categories Explorer with 3D Tilt */}
+          {/* 11 Independent Main Categories Explorer */}
           <div className="mt-16 rounded-3xl border border-forest-800/12 bg-white p-6 shadow-sm sm:p-8">
             <div className="flex flex-col justify-between gap-4 border-b border-forest-800/10 pb-6 sm:flex-row sm:items-end">
               <div>
                 <span className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-600">
-                  Bulk Supply Categories · 5 kg Minimum · No Limit
+                  {CATEGORIES.length} Independent Main Categories
                 </span>
                 <h3 className="mt-1 font-serif text-2xl font-semibold text-forest-950">
                   Source by Classical Category
@@ -633,14 +877,14 @@ export function HomeShowcase() {
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
-            <div className="mt-6 grid grid-cols-2 gap-3.5 sm:grid-cols-4 lg:grid-cols-7">
+            <div className="mt-6 grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-4">
               {CATEGORIES.map((cat) => (
                 <Tilt3DCard key={cat.slug} maxTilt={10} className="rounded-2xl">
                   <Link
                     href={`/products?category=${cat.slug}`}
-                    className="group block h-full rounded-2xl border border-forest-800/10 bg-ivory-50 p-3.5 text-center transition-all hover:border-gold-500/50 hover:bg-ivory-100 hover:shadow-md"
+                    className="group block h-full rounded-2xl border border-forest-800/10 bg-ivory-50 p-4 text-center transition-all hover:border-gold-500/50 hover:bg-ivory-100 hover:shadow-md"
                   >
-                    <div className="relative mx-auto mb-2.5 h-16 w-16 overflow-hidden rounded-full border border-gold-400/40 shadow-sm">
+                    <div className="relative mx-auto mb-3 h-16 w-16 overflow-hidden rounded-full border border-gold-400/40 shadow-sm">
                       <Image
                         src={cat.image}
                         alt={`${cat.name} bulk Ayurvedic manufacturer`}
@@ -649,77 +893,18 @@ export function HomeShowcase() {
                         className="object-cover transition-transform duration-500 group-hover:scale-110"
                       />
                     </div>
-                    <p className="font-serif text-sm font-semibold text-forest-950">
+                    <p className="font-serif text-base font-semibold text-forest-950">
                       {cat.name}
                     </p>
-                    <p className="text-[11px] text-ink-500 tabular-nums">
+                    <p className="mt-0.5 text-[11px] font-medium text-ink-500 tabular-nums">
                       {cat.count} Formulations
+                    </p>
+                    <p className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-gold-600">
+                      {cat.moqSummary}
                     </p>
                   </Link>
                 </Tilt3DCard>
               ))}
-            </div>
-          </div>
-
-          {/* Complete Crawl-Friendly B2B Bulk Formulation Directory */}
-          <div className="mt-12 rounded-3xl border border-forest-800/12 bg-white p-6 shadow-sm sm:p-8">
-            <div className="flex flex-col justify-between gap-3 border-b border-forest-800/10 pb-5 sm:flex-row sm:items-end">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-600">
-                  Complete Wholesale Formulation Directory
-                </p>
-                <h3 className="mt-1 font-serif text-2xl font-semibold text-forest-950">
-                  All Classical Products Available for 5 kg+ Bulk Order
-                </h3>
-              </div>
-              <p className="text-xs text-ink-500">
-                Click any product to inspect specifications &amp; request B2B
-                bulk pricing.
-              </p>
-            </div>
-
-            <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {CATEGORIES.map((cat) => {
-                const items = PRODUCTS.filter((p) => p.category === cat.slug);
-                return (
-                  <div
-                    key={cat.slug}
-                    className="border-t border-forest-800/10 pt-4"
-                  >
-                    <div className="flex items-baseline justify-between gap-2">
-                      <Link
-                        href={`/products?category=${cat.slug}`}
-                        className="font-serif text-lg font-semibold text-forest-950 hover:text-gold-600"
-                      >
-                        {cat.name} ({cat.hindiName})
-                      </Link>
-                      <span className="text-xs font-medium text-ink-500 tabular-nums">
-                        MOQ 5 kg+
-                      </span>
-                    </div>
-                    <ul className="mt-2.5 flex flex-wrap gap-x-2 gap-y-1 text-xs leading-relaxed text-ink-700">
-                      {items.map((product, idx) => (
-                        <li key={product.id} className="inline-flex items-center">
-                          <Link
-                            href={`/products?q=${encodeURIComponent(product.name)}`}
-                            className="hover:text-forest-900 hover:underline decoration-gold-500/60 underline-offset-2"
-                          >
-                            {product.name}
-                          </Link>
-                          {idx < items.length - 1 && (
-                            <span
-                              aria-hidden="true"
-                              className="ml-2 text-ink-400"
-                            >
-                              ·
-                            </span>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                );
-              })}
             </div>
           </div>
         </div>
@@ -775,7 +960,7 @@ export function HomeShowcase() {
         </div>
       </section>
 
-      {/* Legacy & Collaborations Milestones (Preserved 45+, 200+, 30+, 150+, 20+) */}
+      {/* Legacy & Collaborations Milestones (30+, 350+, 30+, 150+, 20+) */}
       <ImpactMilestones />
 
       {/* B2B Partner Reviews */}
@@ -796,7 +981,7 @@ export function HomeShowcase() {
             </h2>
             <p className="mt-2 text-xs text-ink-500">
               Feedback from institutional buyers, Vaidyas, and wholesale
-              partners ordering from 5 kg to bulk commercial volumes.
+              partners ordering from trial MOQs to bulk commercial volumes.
             </p>
           </div>
 
@@ -855,7 +1040,7 @@ export function HomeShowcase() {
           <div className="relative overflow-hidden rounded-3xl border border-gold-500/35 bg-forest-900 px-6 py-12 text-center text-ivory-50 shadow-2xl sm:px-12 sm:py-16">
             <div className="relative z-10 mx-auto max-w-2xl space-y-5">
               <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gold-300">
-                B2B Wholesale · MOQ 5 kg · No Maximum Limit
+                B2B Wholesale · {CATEGORIES.length} Categories · Product-Wise MOQs
               </p>
               <h2
                 id="final-cta-heading"
@@ -865,9 +1050,9 @@ export function HomeShowcase() {
               </h2>
               <p className="text-sm leading-relaxed text-ivory-200/85 sm:text-base">
                 Connect with our Hathras B2B desk on WhatsApp (
-                {COMPANY_INFO.primaryPhone}) for per-kg wholesale rate cards,
-                bulk drum dispatch, or private-label batches starting from 5 kg
-                upwards.
+                {COMPANY_INFO.primaryPhone}) for wholesale rate cards,
+                product-specific MOQs, 30 / 60-tablet bottle packaging (100 min),
+                and bulk dispatch.
               </p>
               <div className="flex flex-col justify-center gap-3.5 pt-2 sm:flex-row">
                 <a
@@ -883,7 +1068,7 @@ export function HomeShowcase() {
                   href="/products"
                   className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-gold-400/50 bg-forest-950/60 px-7 py-3 text-sm font-semibold uppercase tracking-wider text-ivory-50 transition-colors hover:bg-forest-800"
                 >
-                  <span>Browse All 200+ Products</span>
+                  <span>Browse All 350+ Products</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </div>

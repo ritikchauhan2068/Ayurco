@@ -5,18 +5,18 @@ import { ALL_PRODUCT_KEYWORDS, buildProductsCatalogJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title:
-    "B2B Bulk Ayurvedic Products (MOQ 5 kg+ · No Limit) | 200+ Formulations — Ayurco Pharma",
+    "B2B Bulk Ayurvedic Products (MOQ 5 kg+ · No Limit) | 350+ Formulations — Ayurco Pharma",
   description:
-    "Browse Ayurco Pharma's wholesale B2B Ayurvedic catalogue: Abhrak Bhasma, Arogyavardhini Vati, Kanchanar Guggul, Triphala Churna, Rasraj Ras, and 200+ classical formulations. Minimum order 5 kg, no maximum order limit.",
+    "Browse Ayurco Pharma's wholesale B2B Ayurvedic catalogue across 11 independent main categories including Bhasma, Vati-Gutika, Guggul, Parpati, Churna, Kupipakva, Loh / Mandur, Ras - Rasayan, Bahumulya, and Swarna Yukta. Standard 5 kg bulk MOQ, product-wise gram/tablet MOQs, and 100-bottle packaging.",
   keywords: ALL_PRODUCT_KEYWORDS,
   alternates: {
     canonical: "/products/",
   },
   openGraph: {
     title:
-      "B2B Wholesale Ayurvedic Catalogue (5 kg MOQ, No Limit) | Ayurco Pharma",
+      "B2B Wholesale Ayurvedic Catalogue (11 Categories · Product-Wise MOQ) | Ayurco Pharma",
     description:
-      "Bulk factory supply across 7 classical Ayurvedic categories starting at 5 kg minimum order quantity.",
+      "Bulk factory supply across 11 independent classical Ayurvedic categories with standard 5 kg bulk MOQ, Bahumulya gram MOQs, Swarna Yukta rules, and 100-bottle packaging.",
     url: "/products/",
     type: "website",
   },

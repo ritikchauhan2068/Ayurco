@@ -34,7 +34,7 @@ export const COMPANY_INFO = {
   name: "Ayurco Pharma",
   tagline: "B2B Bulk Ayurveda · Est. 1995",
   subtitle:
-    "Direct B2B manufacturer & wholesale supplier of 200+ authentic Shastrokt Ayurvedic formulations. Minimum order 5 kg per product with no upper limit.",
+    "Direct B2B manufacturer & wholesale supplier of 350+ authentic Shastrokt Ayurvedic formulations. Standard bulk MOQ 5 kg with product-specific MOQs for Swarna Yukta & Bahumulya.",
   foundedYear: 1995,
   moqKg: 5,
   moqLabel: "5 kg Minimum · No Upper Limit",
@@ -61,8 +61,8 @@ export const COMPANY_INFO = {
   },
   stats: [
     { value: "5 kg+", label: "Minimum Order" },
-    { value: "No Limit", label: "Bulk Capacity" },
-    { value: "200+", label: "B2B Formulations" },
+    { value: "30+", label: "Years Legacy" },
+    { value: "350+", label: "B2B Formulations" },
   ],
 } as const;
 
@@ -218,7 +218,7 @@ export const MANUFACTURING_STAGES: ManufacturingStage[] = [
     sanskritLabel: "Shastrokt Siddhi",
     description:
       "Ready for Ayurvedic practitioners, clinics, wholesale partners, and families across India with direct dispatch support.",
-    detail: "200+ verified classical formulations",
+    detail: "350+ verified classical formulations",
     image: "/images/products/basant-kusumakar.webp",
   },
 ];
@@ -267,7 +267,9 @@ export function buildWhatsAppUrl(params: {
   productName?: string;
   categoryName?: string;
   quantityKg?: string;
+  quantityLabel?: string;
   packaging?: string;
+  moqSummary?: string;
   customMessage?: string;
 }): string {
   const {
@@ -275,12 +277,20 @@ export function buildWhatsAppUrl(params: {
     productName,
     categoryName,
     quantityKg,
+    quantityLabel,
     packaging,
+    moqSummary,
     customMessage,
   } = params;
   let text = "";
-  const qtyText = quantityKg ? ` — Quantity: *${quantityKg} kg*` : " (MOQ 5 kg+, No Limit)";
-  const packText = packaging ? ` · Format: ${packaging}` : "";
+  const qtyText = quantityLabel
+    ? ` — Quantity: *${quantityLabel}*`
+    : quantityKg
+      ? ` — Quantity: *${quantityKg} kg*`
+      : moqSummary
+        ? ` (${moqSummary})`
+        : " (MOQ 5 kg+, No Limit)";
+  const packText = packaging ? ` · Packaging: ${packaging}` : "";
 
   if (customMessage) {
     text = customMessage;
@@ -288,13 +298,13 @@ export function buildWhatsAppUrl(params: {
     const catNote = categoryName ? ` (${categoryName})` : "";
     switch (topic) {
       case "availability":
-        text = `Namaste Ayurco Pharma! B2B Bulk Availability Enquiry for *${productName}*${catNote}${qtyText}${packText}.`;
+        text = `Namaste Ayurco Pharma! B2B Batch Availability Enquiry for *${productName}*${catNote}${qtyText}${packText}.`;
         break;
       case "pricing":
         text = `Namaste Ayurco Pharma! Please share B2B wholesale rate card and dispatch details for *${productName}*${catNote}${qtyText}${packText}.`;
         break;
       case "bulk":
-        text = `Namaste Ayurco Pharma! B2B Bulk Order Enquiry for *${productName}*${catNote}${qtyText}${packText}. Please share wholesale quotation.`;
+        text = `Namaste Ayurco Pharma! B2B Order Enquiry for *${productName}*${catNote}${qtyText}${packText}. Please share wholesale quotation.`;
         break;
       default:
         text = `Namaste Ayurco Pharma! B2B Trade Enquiry for *${productName}*${catNote}${qtyText}${packText}.`;
@@ -304,7 +314,7 @@ export function buildWhatsAppUrl(params: {
     switch (topic) {
       case "bulk":
         text =
-          "Namaste Ayurco Pharma! I would like a B2B bulk wholesale quote (5 kg minimum, no upper limit). Please share your wholesale rate list and dispatch terms.";
+          "Namaste Ayurco Pharma! I would like a B2B bulk wholesale quote (5 kg minimum for standard bulk; product-specific MOQ for Swarna Yukta & Bahumulya; 100 bottles min for bottle packaging). Please share your wholesale rate list and dispatch terms.";
         break;
       case "distributorship":
         text =
@@ -312,11 +322,11 @@ export function buildWhatsAppUrl(params: {
         break;
       case "pricing":
         text =
-          "Namaste Ayurco Pharma! Please share your B2B bulk catalogue and per-kg wholesale rate sheet (MOQ 5 kg+).";
+          "Namaste Ayurco Pharma! Please share your B2B bulk catalogue and wholesale rate sheet with applicable MOQs.";
         break;
       default:
         text =
-          "Namaste Ayurco Pharma! I have a B2B bulk order enquiry (minimum 5 kg, no upper limit).";
+          "Namaste Ayurco Pharma! I have a B2B order enquiry. Please share product availability and wholesale terms.";
         break;
     }
   }

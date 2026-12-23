@@ -1,26 +1,50 @@
 "use client";
 
 import Image from "next/image";
-import { MessageCircle, Package, ShieldCheck, Sparkles, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import {
+  AlertCircle,
+  CheckCircle2,
+  MessageCircle,
+  Package,
+  ShieldCheck,
+  Sparkles,
+  X,
+} from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { buildWhatsAppUrl } from "@/data/company";
-import { type Product, getProductImage } from "@/data/products";
+import {
+  BOTTLE_PACKAGING_MOQ,
+  type Product,
+  formatMoqUnitValue,
+  getProductImage,
+} from "@/data/products";
 
 interface ProductDetailModalProps {
   product: Product | null;
   onClose: () => void;
 }
 
+type OrderMode =
+  | { kind: "moq"; optionId: string }
+  | { kind: "bottle"; packagingId: "bottle-30" | "bottle-60" };
+
 export function ProductDetailModal({
   product,
   onClose,
 }: ProductDetailModalProps) {
   const [showSecondary, setShowSecondary] = useState(false);
-  const [quantityKg, setQuantityKg] = useState<string>("5");
+  const [orderMode, setOrderMode] = useState<OrderMode>({
+    kind: "moq",
+    optionId: "bulk-kg",
+  });
+  const [quantityInput, setQuantityInput] = useState<string>("5");
 
   useEffect(() => {
+    if (!product) return;
     setShowSecondary(false);
-    setQuantityKg("5");
+    const firstOption = product.moqOptions[0];
+    setOrderMode({ kind: "moq", optionId: firstOption.id });
+    setQuantityInput(String(firstOption.minQty));
   }, [product]);
 
   useEffect(() => {
@@ -32,16 +56,115 @@ export function ProductDetailModal({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [product, onClose]);
 
-  if (!product) return null;
+  const activeConfig = useMemo(() => {
+    if (!product) return null;
 
-  const parsedQty = Number(quantityKg);
-  const effectiveQty =
-    Number.isFinite(parsedQty) && parsedQty >= 5 ? String(parsedQty) : "5";
+    if (orderMode.kind === "bottle" && product.bottlePackaging) {
+      const pack =
+        product.bottlePackaging.find((p) => p.id === orderMode.packagingId) ??
+        product.bottlePackaging[0];
+      return {
+        kind: "bottle" as const,
+        label: pack.label,
+        unit: "bottles" as const,
+        unitLabel: "bottles",
+        minQty: pack.minBottles,
+        presets: pack.presets,
+        packagingNote: `${pack.label} (Minimum Packaging Order: ${pack.minBottles} Bottles)`,
+        totalTabletsPerUnit: pack.tabletsPerBottle,
+      };
+    }
+
+    const moqOpt =
+      product.moqOptions.find(
+        (o) => orderMode.kind === "moq" && o.id === orderMode.optionId
+      ) ?? product.moqOptions[0];
+
+    return {
+      kind: "moq" as const,
+      label: moqOpt.label,
+      unit: moqOpt.unit,
+      unitLabel: moqOpt.unitLabel,
+      minQty: moqOpt.minQty,
+      presets: moqOpt.presets,
+      packagingNote: moqOpt.description ?? `Minimum order: ${formatMoqUnitValue(moqOpt.minQty, moqOpt.unit)}`,
+      totalTabletsPerUnit: undefined,
+    };
+  }, [product, orderMode]);
+
+  if (!product || !activeConfig) return null;
+
+  const numericQty = Number(quantityInput);
+  const isEmpty = quantityInput.trim() === "";
+  const isValidNumber =
+    !isEmpty && Number.isFinite(numericQty) && Number.isInteger(numericQty);
+  const isBelowMin = isValidNumber && numericQty < activeConfig.minQty;
+  const isQtyValid = isValidNumber && numericQty >= activeConfig.minQty;
+
+  const validationError = isEmpty
+    ? `Please enter a quantity of at least ${formatMoqUnitValue(activeConfig.minQty, activeConfig.unit)}.`
+    : !isValidNumber || numericQty <= 0
+      ? "Please enter a valid whole number quantity."
+      : isBelowMin
+        ? activeConfig.kind === "bottle"
+          ? `Minimum packaging order for ${activeConfig.label} is ${activeConfig.minQty} bottles. Please enter ${activeConfig.minQty} or more.`
+          : `Minimum order quantity for ${product.name} (${activeConfig.label}) is ${formatMoqUnitValue(activeConfig.minQty, activeConfig.unit)}. Please enter ${activeConfig.minQty.toLocaleString("en-IN")} or more.`
+        : null;
+
   const primarySrc = getProductImage(product);
   const activeSrc =
     showSecondary && product.secondaryImage
       ? product.secondaryImage
       : primarySrc;
+
+  const handleSelectMoqOption = (optionId: string) => {
+    const next = product.moqOptions.find((o) => o.id === optionId);
+    if (!next) return;
+    setOrderMode({ kind: "moq", optionId });
+    setQuantityInput(String(next.minQty));
+  };
+
+  const handleSelectBottleOption = (packagingId: "bottle-30" | "bottle-60") => {
+    const pack = product.bottlePackaging?.find((p) => p.id === packagingId);
+    if (!pack) return;
+    setOrderMode({ kind: "bottle", packagingId });
+    setQuantityInput(String(pack.minBottles));
+  };
+
+  const quantityLabel = isQtyValid
+    ? formatMoqUnitValue(numericQty, activeConfig.unit)
+    : formatMoqUnitValue(activeConfig.minQty, activeConfig.unit);
+
+  const packagingLabel =
+    activeConfig.kind === "bottle"
+      ? `${activeConfig.label} (${quantityLabel} = ${(
+          numericQty * activeConfig.totalTabletsPerUnit
+        ).toLocaleString("en-IN")} tablets total)`
+      : activeConfig.label;
+
+  const quoteUrl = buildWhatsAppUrl({
+    topic: "bulk",
+    productName: product.name,
+    categoryName: product.subcategoryName ?? product.categoryName,
+    quantityLabel,
+    packaging: packagingLabel,
+  });
+
+  const rateSheetUrl = buildWhatsAppUrl({
+    topic: "pricing",
+    productName: product.name,
+    categoryName: product.subcategoryName ?? product.categoryName,
+    quantityLabel,
+    packaging: packagingLabel,
+  });
+
+  const availabilityUrl = buildWhatsAppUrl({
+    topic: "availability",
+    productName: product.name,
+    categoryName: product.subcategoryName ?? product.categoryName,
+    quantityLabel,
+    packaging: packagingLabel,
+  });
 
   return (
     <div
@@ -52,7 +175,7 @@ export function ProductDetailModal({
       onClick={onClose}
     >
       <div
-        className="relative max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-gold-400/30 bg-ivory-50 text-ink-900 shadow-2xl"
+        className="relative max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-3xl border border-gold-400/30 bg-ivory-50 text-ink-900 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -64,13 +187,14 @@ export function ProductDetailModal({
           <X className="h-5 w-5" />
         </button>
 
-        <div className="grid grid-cols-1 md:grid-cols-2">
-          <div className="relative aspect-square w-full bg-ivory-100">
+        <div className="grid grid-cols-1 md:grid-cols-12">
+          {/* Left Product Media */}
+          <div className="relative aspect-square w-full bg-ivory-100 md:col-span-5 md:aspect-auto md:min-h-full">
             <Image
               src={activeSrc}
-              alt={`${product.name} — Ayurco Pharma Bulk Wholesale`}
+              alt={`${product.name} — Ayurco Pharma`}
               fill
-              sizes="(max-width: 768px) 100vw, 400px"
+              sizes="(max-width: 768px) 100vw, 420px"
               className="object-cover"
             />
             {product.secondaryImage && (
@@ -95,15 +219,16 @@ export function ProductDetailModal({
                       : "bg-ivory-50/90 text-forest-900"
                   }`}
                 >
-                  Bulk / Pack View
+                  Alternate Pack View
                 </button>
               </div>
             )}
           </div>
 
-          <div className="flex flex-col justify-between p-6 sm:p-8">
+          {/* Right Product Details & MOQ Configurator */}
+          <div className="flex flex-col justify-between p-6 sm:p-8 md:col-span-7">
             <div className="space-y-4">
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2 pr-8">
                 <span className="rounded-full bg-forest-800/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-forest-800">
                   {product.categoryName}
                 </span>
@@ -115,7 +240,9 @@ export function ProductDetailModal({
                 {product.hasGold && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-gold-500/20 px-2.5 py-1 text-xs font-semibold text-gold-600">
                     <Sparkles className="h-3 w-3" aria-hidden="true" />
-                    With Gold
+                    {product.category === "bahumulya"
+                      ? "Precious Formulation"
+                      : "With Gold"}
                   </span>
                 )}
               </div>
@@ -131,24 +258,43 @@ export function ProductDetailModal({
                 {product.verifiedNote}
               </p>
 
+              {/* Product-Specific MOQ Summary Box */}
               <div className="space-y-2 rounded-2xl border border-forest-800/12 bg-ivory-100/80 p-4 text-xs text-ink-700">
-                <div className="flex items-center gap-2">
+                <div className="flex items-start gap-2">
                   <Package
-                    className="h-4 w-4 shrink-0 text-forest-800"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-forest-800"
                     aria-hidden="true"
                   />
-                  <span>
-                    <strong>B2B Minimum Order:</strong> 5 kg minimum ·{" "}
-                    <strong className="text-forest-900">No Maximum Limit</strong>
-                  </span>
+                  <div className="space-y-1">
+                    <p>
+                      <strong className="text-forest-950">
+                        Product-Specific MOQ:
+                      </strong>{" "}
+                      <span className="font-semibold text-gold-600">
+                        {product.moqOptions
+                          .map((opt) =>
+                            `${opt.label}: ${formatMoqUnitValue(opt.minQty, opt.unit)} min`
+                          )
+                          .join(" · ")}
+                      </span>
+                    </p>
+                    {product.bottlePackaging && (
+                      <p>
+                        <strong className="text-forest-950">
+                          Bottle Packaging MOQ:
+                        </strong>{" "}
+                        {BOTTLE_PACKAGING_MOQ} Bottles minimum (30 Tablets Bottle
+                        or 60 Tablets Bottle)
+                      </p>
+                    )}
+                    {product.packSize && (
+                      <p className="text-ink-600">
+                        <strong>Reference Pack:</strong> {product.packSize}
+                      </p>
+                    )}
+                  </div>
                 </div>
-                {product.packSize && (
-                  <p className="pl-6 text-ink-600">
-                    <strong>Packaging Formats:</strong> 5 kg+ foil pouches, 25 kg /
-                    50 kg HDPE drums &amp; {product.packSize} bulk cartons.
-                  </p>
-                )}
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 pt-0.5">
                   <ShieldCheck
                     className="h-4 w-4 shrink-0 text-forest-800"
                     aria-hidden="true"
@@ -160,103 +306,210 @@ export function ProductDetailModal({
                 </div>
               </div>
 
-              {/* Bulk Quantity Selector */}
-              <div className="space-y-2 rounded-2xl border border-gold-500/35 bg-white p-3.5">
-                <div className="flex items-center justify-between gap-2">
-                  <label
-                    htmlFor="modal-qty-kg"
-                    className="text-[11px] font-semibold uppercase tracking-wider text-forest-950"
-                  >
-                    Order Quantity (kg · Min 5 kg)
-                  </label>
-                  <span className="text-[11px] font-medium text-gold-600">
-                    Unlimited capacity
-                  </span>
+              {/* Order Unit & Packaging Selector */}
+              <div className="space-y-3 rounded-2xl border border-gold-500/35 bg-white p-4">
+                <div className="space-y-2">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-forest-950">
+                    1. Select Order Unit / Packaging Type
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {product.moqOptions.map((opt) => {
+                      const active =
+                        orderMode.kind === "moq" &&
+                        orderMode.optionId === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => handleSelectMoqOption(opt.id)}
+                          className={`rounded-xl border px-3 py-2 text-left text-xs font-semibold transition-colors ${
+                            active
+                              ? "border-forest-900 bg-forest-900 text-ivory-50"
+                              : "border-forest-800/15 bg-ivory-50 text-forest-900 hover:bg-ivory-200"
+                          }`}
+                        >
+                          <span className="block">{opt.label}</span>
+                          <span
+                            className={`block text-[10px] font-medium ${
+                              active ? "text-gold-300" : "text-gold-600"
+                            }`}
+                          >
+                            Min {formatMoqUnitValue(opt.minQty, opt.unit)}
+                          </span>
+                        </button>
+                      );
+                    })}
+
+                    {product.bottlePackaging?.map((pack) => {
+                      const active =
+                        orderMode.kind === "bottle" &&
+                        orderMode.packagingId === pack.id;
+                      return (
+                        <button
+                          key={pack.id}
+                          type="button"
+                          onClick={() => handleSelectBottleOption(pack.id)}
+                          className={`rounded-xl border px-3 py-2 text-left text-xs font-semibold transition-colors ${
+                            active
+                              ? "border-forest-900 bg-forest-900 text-ivory-50"
+                              : "border-forest-800/15 bg-ivory-50 text-forest-900 hover:bg-ivory-200"
+                          }`}
+                        >
+                          <span className="block">{pack.label}</span>
+                          <span
+                            className={`block text-[10px] font-medium ${
+                              active ? "text-gold-300" : "text-gold-600"
+                            }`}
+                          >
+                            MOQ {pack.minBottles} Bottles
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <input
-                    id="modal-qty-kg"
-                    type="number"
-                    min={5}
-                    step="1"
-                    value={quantityKg}
-                    onChange={(e) => setQuantityKg(e.target.value)}
-                    onBlur={() => {
-                      if (!Number.isFinite(Number(quantityKg)) || Number(quantityKg) < 5) {
-                        setQuantityKg("5");
-                      }
-                    }}
-                    className="w-24 rounded-lg border border-forest-800/20 bg-ivory-50 px-3 py-1.5 text-sm font-semibold text-forest-950 tabular-nums focus:border-forest-800 focus:outline-none focus:ring-2 focus:ring-gold-400/50"
-                  />
-                  {[5, 25, 100, 500].map((preset) => (
-                    <button
-                      key={preset}
-                      type="button"
-                      onClick={() => setQuantityKg(String(preset))}
-                      className={`rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition-colors ${
-                        Number(quantityKg) === preset
-                          ? "bg-forest-900 text-ivory-50"
-                          : "border border-forest-800/15 bg-ivory-50 text-forest-900 hover:bg-ivory-200"
-                      }`}
+
+                {/* Quantity Input + Presets + Validation */}
+                <div className="space-y-2 border-t border-forest-800/10 pt-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label
+                      htmlFor="modal-qty-input"
+                      className="text-[11px] font-semibold uppercase tracking-wider text-forest-950"
                     >
-                      {preset} kg
-                    </button>
-                  ))}
+                      2. Quantity ({activeConfig.unitLabel} · Min{" "}
+                      {activeConfig.minQty.toLocaleString("en-IN")})
+                    </label>
+                    <span className="text-[11px] font-medium text-gold-600">
+                      No upper limit
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <input
+                      id="modal-qty-input"
+                      type="number"
+                      min={activeConfig.minQty}
+                      step={1}
+                      value={quantityInput}
+                      aria-invalid={Boolean(validationError)}
+                      aria-describedby="modal-qty-feedback"
+                      onChange={(e) => setQuantityInput(e.target.value)}
+                      className={`w-28 rounded-lg border px-3 py-2 text-sm font-semibold text-forest-950 tabular-nums focus:outline-none focus:ring-2 ${
+                        validationError
+                          ? "border-red-400 bg-red-50 focus:border-red-500 focus:ring-red-300"
+                          : "border-forest-800/20 bg-ivory-50 focus:border-forest-800 focus:ring-gold-400/50"
+                      }`}
+                    />
+                    {activeConfig.presets.map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => setQuantityInput(String(preset))}
+                        className={`rounded-lg px-2.5 py-2 text-[11px] font-semibold tabular-nums transition-colors ${
+                          isQtyValid && numericQty === preset
+                            ? "bg-forest-900 text-ivory-50"
+                            : "border border-forest-800/15 bg-ivory-50 text-forest-900 hover:bg-ivory-200"
+                        }`}
+                      >
+                        {formatMoqUnitValue(preset, activeConfig.unit)}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div id="modal-qty-feedback">
+                    {validationError ? (
+                      <p
+                        role="alert"
+                        className="flex items-start gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-800"
+                      >
+                        <AlertCircle
+                          className="mt-0.5 h-3.5 w-3.5 shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span>{validationError}</span>
+                      </p>
+                    ) : (
+                      <p className="flex items-start gap-1.5 rounded-lg border border-botanical-500/25 bg-ivory-100/70 px-3 py-2 text-xs text-forest-900">
+                        <CheckCircle2
+                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-botanical-600"
+                          aria-hidden="true"
+                        />
+                        <span>
+                          Ready for enquiry:{" "}
+                          <strong>{quantityLabel}</strong> of{" "}
+                          <strong>{activeConfig.label}</strong>
+                          {activeConfig.kind === "bottle" &&
+                            ` (${(
+                              numericQty * activeConfig.totalTabletsPerUnit
+                            ).toLocaleString("en-IN")} total tablets)`}
+                          . Meets MOQ.
+                        </span>
+                      </p>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
 
+            {/* Action Buttons (blocked when quantity is below MOQ) */}
             <div className="mt-5 space-y-2.5">
-              <a
-                href={buildWhatsAppUrl({
-                  topic: "bulk",
-                  productName: product.name,
-                  categoryName: product.subcategoryName ?? product.categoryName,
-                  quantityKg: effectiveQty,
-                })}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-forest-800 px-5 py-3 text-sm font-semibold uppercase tracking-wider text-ivory-50 transition-colors hover:bg-forest-700"
-              >
-                <MessageCircle
-                  className="h-4 w-4 text-gold-300"
-                  aria-hidden="true"
-                />
-                <span>Get Bulk Quote ({effectiveQty} kg)</span>
-              </a>
-              <div className="grid grid-cols-2 gap-2">
-                <a
-                  href={buildWhatsAppUrl({
-                    topic: "pricing",
-                    productName: product.name,
-                    categoryName:
-                      product.subcategoryName ?? product.categoryName,
-                    quantityKg: effectiveQty,
-                  })}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex min-h-[40px] items-center justify-center rounded-xl border border-forest-800/20 bg-white px-3 py-2 text-xs font-semibold text-forest-900 hover:bg-ivory-100"
+              {isQtyValid ? (
+                <>
+                  <a
+                    href={quoteUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-forest-800 px-5 py-3 text-sm font-semibold uppercase tracking-wider text-ivory-50 transition-colors hover:bg-forest-700"
+                  >
+                    <MessageCircle
+                      className="h-4 w-4 text-gold-300"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      Request Quote ({quantityLabel}
+                      {activeConfig.kind === "bottle"
+                        ? ` · ${activeConfig.label}`
+                        : ""}
+                      )
+                    </span>
+                  </a>
+                  <div className="grid grid-cols-2 gap-2">
+                    <a
+                      href={rateSheetUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex min-h-[40px] items-center justify-center rounded-xl border border-forest-800/20 bg-white px-3 py-2 text-xs font-semibold text-forest-900 hover:bg-ivory-100"
+                    >
+                      Wholesale Rate Sheet
+                    </a>
+                    <a
+                      href={availabilityUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex min-h-[40px] items-center justify-center rounded-xl border border-forest-800/20 bg-white px-3 py-2 text-xs font-semibold text-forest-900 hover:bg-ivory-100"
+                    >
+                      Batch Dispatch Check
+                    </a>
+                  </div>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  disabled
+                  className="flex min-h-[46px] w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl bg-ink-200 px-5 py-3 text-xs font-semibold uppercase tracking-wider text-ink-500"
                 >
-                  Per-Kg Rate Sheet
-                </a>
-                <a
-                  href={buildWhatsAppUrl({
-                    topic: "availability",
-                    productName: product.name,
-                    categoryName:
-                      product.subcategoryName ?? product.categoryName,
-                    quantityKg: effectiveQty,
-                  })}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex min-h-[40px] items-center justify-center rounded-xl border border-forest-800/20 bg-white px-3 py-2 text-xs font-semibold text-forest-900 hover:bg-ivory-100"
-                >
-                  Batch Dispatch Check
-                </a>
-              </div>
+                  <AlertCircle className="h-4 w-4" aria-hidden="true" />
+                  <span>
+                    Enter Minimum {formatMoqUnitValue(activeConfig.minQty, activeConfig.unit)} to Continue
+                  </span>
+                </button>
+              )}
+
               <p className="text-center text-[11px] text-ink-500">
-                Direct B2B wholesale desk in Hathras · 5 kg minimum order, no
-                upper quantity ceiling.
+                Direct B2B wholesale desk in Hathras ·{" "}
+                {activeConfig.kind === "bottle"
+                  ? `${activeConfig.label} requires minimum ${activeConfig.minQty} bottles.`
+                  : `Minimum order: ${formatMoqUnitValue(activeConfig.minQty, activeConfig.unit)}.`}
               </p>
             </div>
           </div>
