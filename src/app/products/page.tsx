@@ -6,9 +6,9 @@ import { ALL_PRODUCT_KEYWORDS, buildProductsCatalogJsonLd, safeJsonLd } from "@/
 
 export const metadata: Metadata = {
   title:
-    "B2B Bulk Ayurvedic Products (MOQ 1 kg+ · No Limit) | 350+ Formulations — Ayurco Pharma",
+    "Bulk Ayurvedic Products Catalogue | Ayurco Pharma",
   description:
-    "Browse Ayurco Pharma's wholesale B2B Ayurvedic catalogue across 11 independent main categories including Bhasma, Vati-Gutika, Guggul, Parpati, Churna, Kupipakva, Loh / Mandur, Ras - Rasayan, Bahumulya, and Swarna Yukta. Standard 1 kg bulk MOQ, product-wise gram/tablet MOQs, and 100-bottle packaging.",
+    "Browse Ayurco Pharma's B2B catalogue of Bhasma, Vati-Gutika, Guggul, Churna and more. View product-specific bulk and bottle minimum orders.",
   keywords: ALL_PRODUCT_KEYWORDS,
   alternates: {
     canonical: "/products/",
