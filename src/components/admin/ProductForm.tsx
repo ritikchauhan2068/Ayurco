@@ -125,6 +125,16 @@ export default function ProductForm({
   const [status, setStatus] = useState<ProductStatus>(
     initialProduct?.status === "draft" ? "draft" : "published"
   );
+  const [seoTitle, setSeoTitle] = useState(initialProduct?.seoTitle ?? "");
+  const [seoDescription, setSeoDescription] = useState(
+    initialProduct?.seoDescription ?? ""
+  );
+  const [imageAlt, setImageAlt] = useState(initialProduct?.imageAlt ?? "");
+  const [ogImage, setOgImage] = useState(initialProduct?.ogImage ?? "");
+  const [canonicalUrlOverride, setCanonicalUrlOverride] = useState(
+    initialProduct?.canonicalUrlOverride ?? ""
+  );
+  const [indexable, setIndexable] = useState(initialProduct?.indexable !== false);
 
   const [aliases, setAliases] = useState<string[]>(
     initialProduct?.aliases ?? []
@@ -285,6 +295,12 @@ export default function ProductForm({
       moqLabel: moqLabel.trim() || suggestMoqLabel(moqOptions),
       bottlePackaging: enableBottlePackaging ? bottlePackaging : null,
       status,
+      seoTitle: seoTitle.trim() || null,
+      seoDescription: seoDescription.trim() || null,
+      imageAlt: imageAlt.trim() || null,
+      ogImage: ogImage.trim() || null,
+      canonicalUrlOverride: canonicalUrlOverride.trim() || null,
+      indexable,
     };
 
     setSaving(true);
@@ -963,6 +979,103 @@ export default function ProductForm({
                 }}
               />
             </div>
+          </section>
+
+          <section className="space-y-4 rounded-2xl border border-[#112f22]/10 bg-white p-5">
+            <div>
+              <h2 className="font-serif text-lg font-semibold text-[#112f22]">
+                SEO &amp; Search Visibility
+              </h2>
+              <p className="text-xs text-[#112f22]/60">
+                Leave optional fields blank to auto-generate clean defaults from
+                the product name and category.
+              </p>
+            </div>
+
+            <div className="space-y-1">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#112f22]/75">
+                SEO Title
+              </label>
+              <input
+                type="text"
+                maxLength={120}
+                value={seoTitle}
+                onChange={(e) => setSeoTitle(e.target.value)}
+                placeholder={`${name || "Product"} Bulk Supplier | ${categoryName} — Ayurco Pharma`}
+                className="w-full rounded-lg border border-[#112f22]/20 bg-[#fbf9f3]/40 px-3 py-2 text-xs outline-none focus:border-[#112f22] focus:bg-white"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#112f22]/75">
+                Meta Description
+              </label>
+              <textarea
+                rows={2}
+                maxLength={320}
+                value={seoDescription}
+                onChange={(e) => setSeoDescription(e.target.value)}
+                placeholder="120–160 characters summarizing the product and MOQ..."
+                className="w-full rounded-lg border border-[#112f22]/20 bg-[#fbf9f3]/40 px-3 py-2 text-xs outline-none focus:border-[#112f22] focus:bg-white"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#112f22]/75">
+                Primary Image Alt Text
+              </label>
+              <input
+                type="text"
+                maxLength={240}
+                value={imageAlt}
+                onChange={(e) => setImageAlt(e.target.value)}
+                placeholder={`${name || "Product"} — Ayurco Pharma ${categoryName}`}
+                className="w-full rounded-lg border border-[#112f22]/20 bg-[#fbf9f3]/40 px-3 py-2 text-xs outline-none focus:border-[#112f22] focus:bg-white"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#112f22]/75">
+                Social Share Image URL (Optional)
+              </label>
+              <input
+                type="text"
+                value={ogImage}
+                onChange={(e) => setOgImage(e.target.value)}
+                placeholder="Defaults to primary product image"
+                className="w-full rounded-lg border border-[#112f22]/20 bg-[#fbf9f3]/40 px-3 py-2 font-mono text-[11px] outline-none focus:border-[#112f22] focus:bg-white"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#112f22]/75">
+                Canonical URL Override (Rare)
+              </label>
+              <input
+                type="text"
+                value={canonicalUrlOverride}
+                onChange={(e) => setCanonicalUrlOverride(e.target.value)}
+                placeholder="Leave blank to use /products/[slug]/"
+                className="w-full rounded-lg border border-[#112f22]/20 bg-[#fbf9f3]/40 px-3 py-2 font-mono text-[11px] outline-none focus:border-[#112f22] focus:bg-white"
+              />
+            </div>
+
+            <label className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-[#112f22]/10 bg-[#fbf9f3]/50 px-3.5 py-3">
+              <div>
+                <p className="text-xs font-semibold text-[#112f22]">
+                  Allow Search Indexing
+                </p>
+                <p className="text-[11px] text-[#112f22]/60">
+                  Include in sitemap.xml when published
+                </p>
+              </div>
+              <input
+                type="checkbox"
+                checked={indexable}
+                onChange={(e) => setIndexable(e.target.checked)}
+                className="h-4 w-4 rounded border-[#112f22]/30 accent-[#112f22]"
+              />
+            </label>
           </section>
         </div>
       </div>

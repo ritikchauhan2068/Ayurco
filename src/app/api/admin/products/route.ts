@@ -19,7 +19,7 @@ export async function GET(request: Request) {
   let query = auth.ctx.supabase
     .from("products")
     .select(
-      "id, slug, name, category_slug, category_name, subcategory, subcategory_name, description, image_url, secondary_image_url, image_storage_path, secondary_image_storage_path, pack_size, verified_note, featured, has_gold, aliases, moq_options, moq_label, bottle_packaging, status, created_at, updated_at"
+      "id, slug, name, category_slug, category_name, subcategory, subcategory_name, description, image_url, secondary_image_url, image_storage_path, secondary_image_storage_path, pack_size, verified_note, featured, has_gold, aliases, moq_options, moq_label, bottle_packaging, status, seo_title, seo_description, image_alt, og_image_url, canonical_url_override, indexable, created_at, updated_at"
     )
     .order("updated_at", { ascending: false });
 
@@ -97,13 +97,19 @@ export async function POST(request: Request) {
         ? input.bottlePackaging
         : null,
     status: input.status,
+    seo_title: input.seoTitle || null,
+    seo_description: input.seoDescription || null,
+    image_alt: input.imageAlt || null,
+    og_image_url: input.ogImage || null,
+    canonical_url_override: input.canonicalUrlOverride || null,
+    indexable: input.indexable,
   };
 
   const { data, error } = await auth.ctx.supabase
     .from("products")
     .insert(payload)
     .select(
-      "id, slug, name, category_slug, category_name, subcategory, subcategory_name, description, image_url, secondary_image_url, image_storage_path, secondary_image_storage_path, pack_size, verified_note, featured, has_gold, aliases, moq_options, moq_label, bottle_packaging, status, created_at, updated_at"
+      "id, slug, name, category_slug, category_name, subcategory, subcategory_name, description, image_url, secondary_image_url, image_storage_path, secondary_image_storage_path, pack_size, verified_note, featured, has_gold, aliases, moq_options, moq_label, bottle_packaging, status, seo_title, seo_description, image_alt, og_image_url, canonical_url_override, indexable, created_at, updated_at"
     )
     .single();
 

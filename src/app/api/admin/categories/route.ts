@@ -17,7 +17,7 @@ export async function GET(request: Request) {
     auth.ctx.supabase
       .from("categories")
       .select(
-        "id, slug, name, hindi_name, description, image_url, image_storage_path, moq_summary, sort_order, created_at, updated_at"
+        "id, slug, name, hindi_name, description, image_url, image_storage_path, moq_summary, sort_order, seo_title, seo_description, image_alt, og_image_url, canonical_url_override, indexable, created_at, updated_at"
       )
       .order("sort_order", { ascending: true })
       .order("name", { ascending: true }),
@@ -86,9 +86,15 @@ export async function POST(request: Request) {
       image_storage_path: input.imageStoragePath || null,
       moq_summary: input.moqSummary,
       sort_order: input.sortOrder,
+      seo_title: input.seoTitle || null,
+      seo_description: input.seoDescription || null,
+      image_alt: input.imageAlt || null,
+      og_image_url: input.ogImage || null,
+      canonical_url_override: input.canonicalUrlOverride || null,
+      indexable: input.indexable,
     })
     .select(
-      "id, slug, name, hindi_name, description, image_url, image_storage_path, moq_summary, sort_order, created_at, updated_at"
+      "id, slug, name, hindi_name, description, image_url, image_storage_path, moq_summary, sort_order, seo_title, seo_description, image_alt, og_image_url, canonical_url_override, indexable, created_at, updated_at"
     )
     .single();
 

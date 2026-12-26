@@ -16,7 +16,7 @@ interface RouteParams {
 }
 
 const SELECT_COLUMNS =
-  "id, slug, name, category_slug, category_name, subcategory, subcategory_name, description, image_url, secondary_image_url, image_storage_path, secondary_image_storage_path, pack_size, verified_note, featured, has_gold, aliases, moq_options, moq_label, bottle_packaging, status, created_at, updated_at";
+  "id, slug, name, category_slug, category_name, subcategory, subcategory_name, description, image_url, secondary_image_url, image_storage_path, secondary_image_storage_path, pack_size, verified_note, featured, has_gold, aliases, moq_options, moq_label, bottle_packaging, status, seo_title, seo_description, image_alt, og_image_url, canonical_url_override, indexable, created_at, updated_at";
 
 export async function GET(request: Request, { params }: RouteParams) {
   const auth = await requireAdminApi(request);
@@ -100,6 +100,16 @@ export async function PATCH(request: Request, { params }: RouteParams) {
         : null;
   }
   if (input.status !== undefined) updates.status = input.status;
+  if (input.seoTitle !== undefined) updates.seo_title = input.seoTitle || null;
+  if (input.seoDescription !== undefined) {
+    updates.seo_description = input.seoDescription || null;
+  }
+  if (input.imageAlt !== undefined) updates.image_alt = input.imageAlt || null;
+  if (input.ogImage !== undefined) updates.og_image_url = input.ogImage || null;
+  if (input.canonicalUrlOverride !== undefined) {
+    updates.canonical_url_override = input.canonicalUrlOverride || null;
+  }
+  if (input.indexable !== undefined) updates.indexable = input.indexable;
 
   if (Object.keys(updates).length === 0) {
     return NextResponse.json(

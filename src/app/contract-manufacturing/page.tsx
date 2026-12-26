@@ -15,6 +15,13 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/contract-manufacturing/",
   },
+  openGraph: {
+    title: "Ayurvedic Contract Manufacturing & Private Label | Ayurco Pharma",
+    description:
+      "Third-party and private-label Ayurvedic pharmaceutical manufacturing in Hathras, Uttar Pradesh with flexible batch MOQs.",
+    url: "/contract-manufacturing/",
+    type: "website",
+  },
 };
 
 export default function ContractManufacturingPage() {

@@ -49,6 +49,16 @@ export async function PATCH(request: Request, { params }: RouteParams) {
   }
   if (input.moqSummary !== undefined) updates.moq_summary = input.moqSummary;
   if (input.sortOrder !== undefined) updates.sort_order = input.sortOrder;
+  if (input.seoTitle !== undefined) updates.seo_title = input.seoTitle || null;
+  if (input.seoDescription !== undefined) {
+    updates.seo_description = input.seoDescription || null;
+  }
+  if (input.imageAlt !== undefined) updates.image_alt = input.imageAlt || null;
+  if (input.ogImage !== undefined) updates.og_image_url = input.ogImage || null;
+  if (input.canonicalUrlOverride !== undefined) {
+    updates.canonical_url_override = input.canonicalUrlOverride || null;
+  }
+  if (input.indexable !== undefined) updates.indexable = input.indexable;
 
   if (Object.keys(updates).length === 0) {
     return NextResponse.json(
@@ -62,7 +72,7 @@ export async function PATCH(request: Request, { params }: RouteParams) {
     .update(updates)
     .eq("slug", slug)
     .select(
-      "id, slug, name, hindi_name, description, image_url, image_storage_path, moq_summary, sort_order, created_at, updated_at"
+      "id, slug, name, hindi_name, description, image_url, image_storage_path, moq_summary, sort_order, seo_title, seo_description, image_alt, og_image_url, canonical_url_override, indexable, created_at, updated_at"
     )
     .maybeSingle();
 

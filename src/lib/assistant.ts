@@ -189,7 +189,7 @@ export function generateGroundedReply(
       highlights: [
         "MOQ: 1 kg minimum · No maximum order limit",
         `B2B WhatsApp Desk: ${COMPANY_INFO.primaryPhone}`,
-        `Email: ${COMPANY_INFO.email}`,
+        `Email: ${COMPANY_INFO.emails.join(" · ")}`,
       ],
       whatsappLabel: isDist
         ? "Distributorship Enquiry on WhatsApp"
@@ -426,7 +426,7 @@ export function generateGroundedReply(
         `Address: ${COMPANY_INFO.address}`,
         `WhatsApp: ${COMPANY_INFO.primaryPhone}`,
         `Phones: ${COMPANY_INFO.phones.join(" · ")}`,
-        `Email: ${COMPANY_INFO.email}`,
+        `Email: ${COMPANY_INFO.emails.join(" · ")}`,
       ],
       pageLink: { label: "Open Contact & Map Page", href: "/contact" },
       whatsappLabel: "Chat on WhatsApp Now",

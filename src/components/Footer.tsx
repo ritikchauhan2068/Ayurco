@@ -180,17 +180,22 @@ export function Footer() {
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-start gap-2.5">
               <Mail
-                className="h-4 w-4 shrink-0 text-gold-400"
+                className="mt-0.5 h-4 w-4 shrink-0 text-gold-400"
                 aria-hidden="true"
               />
-              <a
-                href={`mailto:${COMPANY_INFO.email}`}
-                className="hover:text-gold-300 transition-colors"
-              >
-                {COMPANY_INFO.email}
-              </a>
+              <div className="space-y-1">
+                {COMPANY_INFO.emails.map((addr) => (
+                  <a
+                    key={addr}
+                    href={`mailto:${addr}`}
+                    className="block hover:text-gold-300 transition-colors break-all"
+                  >
+                    {addr}
+                  </a>
+                ))}
+              </div>
             </div>
             <div className="pt-1">
               <a

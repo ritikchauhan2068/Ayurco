@@ -251,12 +251,17 @@ export function ContactSection() {
                   </div>
                   <div>
                     <p className="font-semibold text-forest-950">Email</p>
-                    <a
-                      href={`mailto:${COMPANY_INFO.email}`}
-                      className="mt-1 inline-block font-medium text-forest-800 underline decoration-gold-500/50 underline-offset-4 hover:text-gold-600"
-                    >
-                      {COMPANY_INFO.email}
-                    </a>
+                    <div className="mt-1 space-y-1">
+                      {COMPANY_INFO.emails.map((addr) => (
+                        <a
+                          key={addr}
+                          href={`mailto:${addr}`}
+                          className="block font-medium text-forest-800 underline decoration-gold-500/50 underline-offset-4 hover:text-gold-600 break-all"
+                        >
+                          {addr}
+                        </a>
+                      ))}
+                    </div>
                   </div>
                 </div>
 

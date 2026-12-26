@@ -20,6 +20,10 @@ interface EditProductPageProps {
   params: Promise<{ id: string }>;
 }
 
+const PRODUCT_BASE_COLS =
+  "id, slug, name, category_slug, category_name, subcategory, subcategory_name, description, image_url, secondary_image_url, image_storage_path, secondary_image_storage_path, pack_size, verified_note, featured, has_gold, aliases, moq_options, moq_label, bottle_packaging, status, created_at, updated_at";
+const PRODUCT_SEO_COLS = `${PRODUCT_BASE_COLS}, seo_title, seo_description, image_alt, og_image_url, canonical_url_override, indexable`;
+
 export default async function AdminEditProductPage({
   params,
 }: EditProductPageProps) {
@@ -27,14 +31,13 @@ export default async function AdminEditProductPage({
   if (!ctx) redirect("/admin/login");
 
   const { id } = await params;
+  const decodedId = decodeURIComponent(id);
 
   const [prodRes, catRes, subRes] = await Promise.all([
     ctx.supabase
       .from("products")
-      .select(
-        "id, slug, name, category_slug, category_name, subcategory, subcategory_name, description, image_url, secondary_image_url, image_storage_path, secondary_image_storage_path, pack_size, verified_note, featured, has_gold, aliases, moq_options, moq_label, bottle_packaging, status, created_at, updated_at"
-      )
-      .eq("id", decodeURIComponent(id))
+      .select(PRODUCT_SEO_COLS)
+      .eq("id", decodedId)
       .maybeSingle(),
     ctx.supabase
       .from("categories")
@@ -51,11 +54,25 @@ export default async function AdminEditProductPage({
       .order("sort_order", { ascending: true }),
   ]);
 
-  if (!prodRes.data) {
+  let finalProdData: unknown = prodRes.data;
+  if (
+    prodRes.error &&
+    (prodRes.error.code === "42703" ||
+      /column .* does not exist/i.test(prodRes.error.message ?? ""))
+  ) {
+    const retryProd = await ctx.supabase
+      .from("products")
+      .select(PRODUCT_BASE_COLS)
+      .eq("id", decodedId)
+      .maybeSingle();
+    finalProdData = retryProd.data;
+  }
+
+  if (!finalProdData) {
     notFound();
   }
 
-  const product = mapDbProductToProduct(prodRes.data as DbProductRow);
+  const product = mapDbProductToProduct(finalProdData as DbProductRow);
   const categories = ((catRes.data ?? []) as DbCategoryRow[]).map((c) =>
     mapDbCategoryToCategory(c, new Map())
   );

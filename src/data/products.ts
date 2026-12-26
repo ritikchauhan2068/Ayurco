@@ -80,6 +80,12 @@ export interface ProductCategory {
   count: number;
   moqSummary: string;
   sortOrder?: number;
+  seoTitle?: string;
+  seoDescription?: string;
+  imageAlt?: string;
+  ogImage?: string;
+  canonicalUrlOverride?: string;
+  indexable?: boolean;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -124,6 +130,12 @@ export interface Product {
   /** Available bottle packaging options (30 / 60 Tablets Bottle, MOQ 100 Bottles) */
   bottlePackaging?: PackagingOption[];
   status?: ProductStatus;
+  seoTitle?: string;
+  seoDescription?: string;
+  imageAlt?: string;
+  ogImage?: string;
+  canonicalUrlOverride?: string;
+  indexable?: boolean;
   createdAt?: string;
   updatedAt?: string;
 }

@@ -136,6 +136,10 @@ function main() {
     path.join(migrationsDir, "003_reviews_and_blogs.sql"),
     "utf8"
   );
+  const migration004 = fs.readFileSync(
+    path.join(migrationsDir, "004_seo_fields.sql"),
+    "utf8"
+  );
 
   const grantsFixSql = [
     "-- ============================================================================",
@@ -160,6 +164,8 @@ function main() {
     "",
     migration003.trim(),
     "",
+    migration004.trim(),
+    "",
     reviewsAndBlogsSeedSql.trim(),
     "",
   ].join("\n");
@@ -182,7 +188,7 @@ function main() {
 
   const setupAllSql = [
     "-- ============================================================================",
-    "-- Ayurco Pharma — Complete Fresh Supabase Setup (001 + 002 + 003 + Admin + Seeds)",
+    "-- Ayurco Pharma — Complete Fresh Supabase Setup (001 + 002 + 003 + 004 + Admin + Seeds)",
     "-- ============================================================================",
     "",
     migration001.trim(),
@@ -190,6 +196,8 @@ function main() {
     migration002.trim(),
     "",
     migration003.trim(),
+    "",
+    migration004.trim(),
     "",
     adminInsertSql,
     "",

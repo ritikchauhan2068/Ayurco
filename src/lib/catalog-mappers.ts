@@ -23,6 +23,12 @@ export interface DbCategoryRow {
   image_storage_path: string | null;
   moq_summary: string | null;
   sort_order: number | null;
+  seo_title?: string | null;
+  seo_description?: string | null;
+  image_alt?: string | null;
+  og_image_url?: string | null;
+  canonical_url_override?: string | null;
+  indexable?: boolean | null;
   created_at?: string;
   updated_at?: string;
 }
@@ -59,6 +65,12 @@ export interface DbProductRow {
   moq_label: string | null;
   bottle_packaging: PackagingOption[] | null;
   status: ProductStatus | null;
+  seo_title?: string | null;
+  seo_description?: string | null;
+  image_alt?: string | null;
+  og_image_url?: string | null;
+  canonical_url_override?: string | null;
+  indexable?: boolean | null;
   created_at?: string;
   updated_at?: string;
 }
@@ -139,6 +151,12 @@ export function mapDbProductToProduct(row: DbProductRow): Product {
         ? row.bottle_packaging
         : undefined,
     status: row.status === "draft" ? "draft" : "published",
+    seoTitle: row.seo_title ?? undefined,
+    seoDescription: row.seo_description ?? undefined,
+    imageAlt: row.image_alt ?? undefined,
+    ogImage: isSafeImageUrl(row.og_image_url) ? row.og_image_url!.trim() : undefined,
+    canonicalUrlOverride: row.canonical_url_override ?? undefined,
+    indexable: row.indexable !== false,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -163,6 +181,12 @@ export function mapDbCategoryToCategory(
     count: productCounts.get(row.slug) ?? 0,
     moqSummary: row.moq_summary ?? "MOQ: 1 kg+ Bulk",
     sortOrder: row.sort_order ?? 0,
+    seoTitle: row.seo_title ?? undefined,
+    seoDescription: row.seo_description ?? undefined,
+    imageAlt: row.image_alt ?? undefined,
+    ogImage: isSafeImageUrl(row.og_image_url) ? row.og_image_url!.trim() : undefined,
+    canonicalUrlOverride: row.canonical_url_override ?? undefined,
+    indexable: row.indexable !== false,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -262,11 +286,13 @@ export function getStaticCatalogFallback(): PublicCatalogData {
       ...p,
       slug: p.slug ?? p.id,
       status: "published" as const,
+      indexable: true,
     })),
     categories: CATEGORIES.map((c, idx) => ({
       ...c,
       id: c.slug,
       sortOrder: idx + 1,
+      indexable: true,
     })),
     subcategories: OTHERS_SUBCATEGORIES.map((s, idx) => ({
       ...s,

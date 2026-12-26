@@ -2,22 +2,22 @@ import type { Metadata } from "next";
 import { CinematicHero } from "@/components/CinematicHero";
 import { HomeShowcase } from "@/components/HomeShowcase";
 import { getPublicCatalog } from "@/lib/catalog";
-import { ALL_PRODUCT_KEYWORDS, buildHomeB2BJsonLd } from "@/lib/seo";
+import { ALL_PRODUCT_KEYWORDS, buildHomeB2BJsonLd, safeJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title:
-    "Ayurco Pharma | B2B Bulk Ayurvedic Manufacturer & Wholesale Supplier (1 kg MOQ, No Limit)",
+    "Ayurco Pharma | Ayurvedic Products Wholesale & Bulk Supplier (Hathras, UP)",
   description:
-    "Order bulk Shastrokt Ayurvedic formulations direct from Ayurco Pharma (Hathras, Est. 1995) across 11 main categories including Loh / Mandur, Ras - Rasayan, Bahumulya (10–500 gm MOQ), and Swarna Yukta (1,000 tablets / 100 gm MOQ). Standard bulk MOQ 1 kg, 100-bottle packaging available.",
+    "Ayurco Pharma is a B2B Ayurvedic pharmaceutical manufacturer and bulk wholesale supplier in Hathras, Uttar Pradesh since 1995. Order across 11 classical categories with verified product-specific MOQs and bottle packaging options.",
   keywords: ALL_PRODUCT_KEYWORDS,
   alternates: {
     canonical: "/",
   },
   openGraph: {
     title:
-      "Ayurco Pharma | B2B Bulk Ayurvedic Wholesale & Manufacturing (MOQ 1 kg+)",
+      "Ayurco Pharma | Ayurvedic Products Wholesale & Bulk Supplier",
     description:
-      "Direct factory bulk supply of 350+ classical Ayurvedic formulations (30+ years since 1995) with standard 1 kg bulk MOQ and product-specific MOQs.",
+      "Direct factory supply of classical Ayurvedic formulations from Hathras, Uttar Pradesh (Est. 1995) with standard 1 kg bulk MOQ and product-specific MOQs.",
     url: "/",
     type: "website",
   },
@@ -31,7 +31,7 @@ export default async function HomePage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(homeJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(homeJsonLd) }}
       />
       <CinematicHero />
       <HomeShowcase />

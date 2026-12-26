@@ -60,6 +60,7 @@ export const COMPANY_INFO = {
   primaryPhoneRaw: "918433494225",
   whatsappNumber: "918433494225",
   email: "Ayurcopharma@gmail.com",
+  emails: ["Ayurcopharma@gmail.com", "bhanuparmar@ayurcopharma.com"],
   social: {
     whatsappChannel: "https://whatsapp.com/channel/0029VbBvSdr8KMqewmGYw80T",
     instagram: "https://www.instagram.com/ayurco_pharma20?igsh=YWFxcDF1dXM5cnc=",

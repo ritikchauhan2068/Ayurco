@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import type { ReactNode } from "react";
 import { CatalogProvider } from "@/components/CatalogProvider";
 import { FloatingActionDock } from "@/components/FloatingActionDock";
@@ -10,8 +11,11 @@ import { WelcomeLoader } from "@/components/WelcomeLoader";
 import { getPublicCatalog } from "@/lib/catalog";
 import {
   B2B_CORE_KEYWORDS,
+  GOOGLE_SITE_VERIFICATION,
+  OPTIONAL_GA_ID,
   SITE_URL,
   buildOrganizationAndWebsiteJsonLd,
+  safeJsonLd,
 } from "@/lib/seo";
 import "./globals.css";
 
@@ -34,6 +38,9 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/",
   },
+  ...(GOOGLE_SITE_VERIFICATION
+    ? { verification: { google: GOOGLE_SITE_VERIFICATION } }
+    : {}),
   robots: {
     index: true,
     follow: true,
@@ -99,8 +106,20 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
 
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+          dangerouslySetInnerHTML={{ __html: safeJsonLd(structuredData) }}
         />
+
+        {OPTIONAL_GA_ID && (
+          <>
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${OPTIONAL_GA_ID}`}
+              strategy="afterInteractive"
+            />
+            <Script id="ga4-init" strategy="afterInteractive">
+              {`window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', '${OPTIONAL_GA_ID}');`}
+            </Script>
+          </>
+        )}
 
         <MotionProvider>
           <CatalogProvider catalog={catalog}>

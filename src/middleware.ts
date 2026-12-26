@@ -18,9 +18,13 @@ export async function middleware(request: NextRequest) {
       const loginUrl = request.nextUrl.clone();
       loginUrl.pathname = "/admin/login";
       loginUrl.searchParams.set("setup", "required");
-      return NextResponse.redirect(loginUrl);
+      const redirectRes = NextResponse.redirect(loginUrl);
+      redirectRes.headers.set("X-Robots-Tag", "noindex, nofollow");
+      return redirectRes;
     }
-    return NextResponse.next();
+    const nextRes = NextResponse.next();
+    nextRes.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return nextRes;
   }
 
   let response = NextResponse.next({ request });
@@ -58,10 +62,13 @@ export async function middleware(request: NextRequest) {
       if (user && !emailAllowed) {
         loginUrl.searchParams.set("error", "unauthorized");
       }
-      return NextResponse.redirect(loginUrl);
+      const redirectRes = NextResponse.redirect(loginUrl);
+      redirectRes.headers.set("X-Robots-Tag", "noindex, nofollow");
+      return redirectRes;
     }
   }
 
+  response.headers.set("X-Robots-Tag", "noindex, nofollow");
   return response;
 }
 

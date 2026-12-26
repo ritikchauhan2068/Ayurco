@@ -36,6 +36,12 @@ interface CategoryFormState {
   sortOrder: number;
   imageUrl: string;
   imageStoragePath: string | null;
+  seoTitle: string;
+  seoDescription: string;
+  imageAlt: string;
+  ogImage: string;
+  canonicalUrlOverride: string;
+  indexable: boolean;
 }
 
 const EMPTY_FORM: CategoryFormState = {
@@ -47,6 +53,12 @@ const EMPTY_FORM: CategoryFormState = {
   sortOrder: 0,
   imageUrl: "",
   imageStoragePath: null,
+  seoTitle: "",
+  seoDescription: "",
+  imageAlt: "",
+  ogImage: "",
+  canonicalUrlOverride: "",
+  indexable: true,
 };
 
 export default function CategoriesManager({
@@ -88,6 +100,12 @@ export default function CategoriesManager({
       sortOrder: cat.sortOrder ?? 0,
       imageUrl: cat.image,
       imageStoragePath: cat.imageStoragePath ?? null,
+      seoTitle: cat.seoTitle ?? "",
+      seoDescription: cat.seoDescription ?? "",
+      imageAlt: cat.imageAlt ?? "",
+      ogImage: cat.ogImage ?? "",
+      canonicalUrlOverride: cat.canonicalUrlOverride ?? "",
+      indexable: cat.indexable !== false,
     });
     setShowForm(true);
   }
@@ -121,6 +139,12 @@ export default function CategoriesManager({
           sortOrder: Number(form.sortOrder) || 0,
           image: form.imageUrl.trim() || null,
           imageStoragePath: form.imageStoragePath,
+          seoTitle: form.seoTitle.trim() || null,
+          seoDescription: form.seoDescription.trim() || null,
+          imageAlt: form.imageAlt.trim() || null,
+          ogImage: form.ogImage.trim() || null,
+          canonicalUrlOverride: form.canonicalUrlOverride.trim() || null,
+          indexable: form.indexable,
         }),
       });
 
@@ -362,6 +386,106 @@ export default function CategoriesManager({
                   }))
                 }
               />
+            </div>
+
+            <div className="sm:col-span-2 grid gap-4 rounded-xl border border-[#112f22]/10 bg-[#fbf9f3]/50 p-4 sm:grid-cols-2">
+              <div className="sm:col-span-2">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#9b7b2f]">
+                  SEO &amp; Search Visibility (Optional)
+                </p>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-[#112f22]/75">
+                  SEO Title
+                </label>
+                <input
+                  type="text"
+                  maxLength={120}
+                  value={form.seoTitle}
+                  onChange={(e) =>
+                    setForm((prev) => ({ ...prev, seoTitle: e.target.value }))
+                  }
+                  placeholder={`${form.name || "Category"} Wholesale & Bulk Supplier | Ayurco Pharma`}
+                  className="w-full rounded-lg border border-[#112f22]/20 bg-white px-3 py-2 text-xs outline-none focus:border-[#112f22]"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-[#112f22]/75">
+                  Image Alt Text
+                </label>
+                <input
+                  type="text"
+                  maxLength={240}
+                  value={form.imageAlt}
+                  onChange={(e) =>
+                    setForm((prev) => ({ ...prev, imageAlt: e.target.value }))
+                  }
+                  placeholder={`${form.name || "Category"} — Ayurco Pharma`}
+                  className="w-full rounded-lg border border-[#112f22]/20 bg-white px-3 py-2 text-xs outline-none focus:border-[#112f22]"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-[#112f22]/75">
+                  Meta Description
+                </label>
+                <textarea
+                  rows={2}
+                  maxLength={320}
+                  value={form.seoDescription}
+                  onChange={(e) =>
+                    setForm((prev) => ({
+                      ...prev,
+                      seoDescription: e.target.value,
+                    }))
+                  }
+                  placeholder="Optional custom meta description (120–160 characters)..."
+                  className="w-full rounded-lg border border-[#112f22]/20 bg-white px-3 py-2 text-xs outline-none focus:border-[#112f22]"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-[#112f22]/75">
+                  Social Share Image URL
+                </label>
+                <input
+                  type="text"
+                  value={form.ogImage}
+                  onChange={(e) =>
+                    setForm((prev) => ({ ...prev, ogImage: e.target.value }))
+                  }
+                  placeholder="Defaults to category image"
+                  className="w-full rounded-lg border border-[#112f22]/20 bg-white px-3 py-2 font-mono text-[11px] outline-none focus:border-[#112f22]"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-[#112f22]/75">
+                  Canonical Override (Rare)
+                </label>
+                <input
+                  type="text"
+                  value={form.canonicalUrlOverride}
+                  onChange={(e) =>
+                    setForm((prev) => ({
+                      ...prev,
+                      canonicalUrlOverride: e.target.value,
+                    }))
+                  }
+                  placeholder="Defaults to /categories/[slug]/"
+                  className="w-full rounded-lg border border-[#112f22]/20 bg-white px-3 py-2 font-mono text-[11px] outline-none focus:border-[#112f22]"
+                />
+              </div>
+              <label className="sm:col-span-2 flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-[#112f22]/10 bg-white px-3.5 py-2.5">
+                <span className="text-xs font-medium text-[#112f22]">
+                  Allow search engines to index this category page
+                </span>
+                <input
+                  type="checkbox"
+                  checked={form.indexable}
+                  onChange={(e) =>
+                    setForm((prev) => ({ ...prev, indexable: e.target.checked }))
+                  }
+                  className="h-4 w-4 rounded border-[#112f22]/30 accent-[#112f22]"
+                />
+              </label>
             </div>
           </div>
 

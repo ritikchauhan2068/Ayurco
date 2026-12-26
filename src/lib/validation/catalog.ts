@@ -26,6 +26,28 @@ export const safeStoragePathSchema = z
   .nullable()
   .optional();
 
+export const safeCanonicalUrlSchema = z
+  .string()
+  .trim()
+  .max(400)
+  .refine(
+    (val) => {
+      if (val === "") return true;
+      if (val.startsWith("/") && !val.startsWith("//")) return true;
+      try {
+        const parsed = new URL(val);
+        return parsed.protocol === "https:" || parsed.protocol === "http:";
+      } catch {
+        return false;
+      }
+    },
+    {
+      message: "Canonical URL must be a relative path (/...) or http(s) URL.",
+    }
+  )
+  .nullable()
+  .optional();
+
 export const moqOptionSchema = z.object({
   id: z.string().trim().min(1).max(64),
   label: z.string().trim().min(1).max(120),
@@ -88,6 +110,12 @@ export const productInputSchema = z.object({
   moqLabel: z.string().trim().min(1).max(180),
   bottlePackaging: z.array(packagingOptionSchema).max(4).nullable().optional(),
   status: z.enum(["published", "draft"]).default("published"),
+  seoTitle: z.string().trim().max(120).nullable().optional(),
+  seoDescription: z.string().trim().max(320).nullable().optional(),
+  imageAlt: z.string().trim().max(240).nullable().optional(),
+  ogImage: safeImageUrlSchema,
+  canonicalUrlOverride: safeCanonicalUrlSchema,
+  indexable: z.boolean().default(true),
 });
 
 export const productUpdateSchema = productInputSchema.partial().omit({ id: true });
@@ -106,6 +134,12 @@ export const categoryInputSchema = z.object({
   imageStoragePath: safeStoragePathSchema,
   moqSummary: z.string().trim().min(1).max(120).default("MOQ: 1 kg+ Bulk"),
   sortOrder: z.number().int().min(0).max(9999).default(0),
+  seoTitle: z.string().trim().max(120).nullable().optional(),
+  seoDescription: z.string().trim().max(320).nullable().optional(),
+  imageAlt: z.string().trim().max(240).nullable().optional(),
+  ogImage: safeImageUrlSchema,
+  canonicalUrlOverride: safeCanonicalUrlSchema,
+  indexable: z.boolean().default(true),
 });
 
 export const categoryUpdateSchema = categoryInputSchema.partial().omit({ slug: true });

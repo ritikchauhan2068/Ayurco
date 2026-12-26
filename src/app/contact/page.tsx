@@ -10,6 +10,13 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/contact/",
   },
+  openGraph: {
+    title: "B2B Bulk Orders & Wholesale Desk | Ayurco Pharma — Hathras, UP",
+    description:
+      "Reach Ayurco Pharma in Hathras, Uttar Pradesh (204211) for wholesale quotes, bulk orders starting at 1 kg, and contract manufacturing enquiries.",
+    url: "/contact/",
+    type: "website",
+  },
 };
 
 export default function ContactPage() {

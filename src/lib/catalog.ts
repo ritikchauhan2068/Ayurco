@@ -20,6 +20,19 @@ import { createSupabasePublicClient } from "@/lib/supabase/server";
 
 export const CATALOG_CACHE_TAG = "catalog";
 
+const CATEGORY_BASE_COLS =
+  "id, slug, name, hindi_name, description, image_url, image_storage_path, moq_summary, sort_order, created_at, updated_at";
+const CATEGORY_SEO_COLS = `${CATEGORY_BASE_COLS}, seo_title, seo_description, image_alt, og_image_url, canonical_url_override, indexable`;
+
+const PRODUCT_BASE_COLS =
+  "id, slug, name, category_slug, category_name, subcategory, subcategory_name, description, image_url, secondary_image_url, image_storage_path, secondary_image_storage_path, pack_size, verified_note, featured, has_gold, aliases, moq_options, moq_label, bottle_packaging, status, created_at, updated_at";
+const PRODUCT_SEO_COLS = `${PRODUCT_BASE_COLS}, seo_title, seo_description, image_alt, og_image_url, canonical_url_override, indexable`;
+
+function isMissingColumnError(err: { code?: string; message?: string } | null): boolean {
+  if (!err) return false;
+  return err.code === "42703" || /column .* does not exist/i.test(err.message ?? "");
+}
+
 async function fetchPublicCatalogFromSupabase(): Promise<PublicCatalogData | null> {
   const supabase = createSupabasePublicClient();
   if (!supabase) return null;
@@ -27,9 +40,7 @@ async function fetchPublicCatalogFromSupabase(): Promise<PublicCatalogData | nul
   const [catRes, subRes, prodRes, revRes, blogRes] = await Promise.all([
     supabase
       .from("categories")
-      .select(
-        "id, slug, name, hindi_name, description, image_url, image_storage_path, moq_summary, sort_order, created_at, updated_at"
-      )
+      .select(CATEGORY_SEO_COLS)
       .order("sort_order", { ascending: true })
       .order("name", { ascending: true }),
     supabase
@@ -40,9 +51,7 @@ async function fetchPublicCatalogFromSupabase(): Promise<PublicCatalogData | nul
       .order("sort_order", { ascending: true }),
     supabase
       .from("products")
-      .select(
-        "id, slug, name, category_slug, category_name, subcategory, subcategory_name, description, image_url, secondary_image_url, image_storage_path, secondary_image_storage_path, pack_size, verified_note, featured, has_gold, aliases, moq_options, moq_label, bottle_packaging, status, created_at, updated_at"
-      )
+      .select(PRODUCT_SEO_COLS)
       .eq("status", "published")
       .order("name", { ascending: true }),
     supabase
@@ -63,13 +72,38 @@ async function fetchPublicCatalogFromSupabase(): Promise<PublicCatalogData | nul
       .order("updated_at", { ascending: false }),
   ]);
 
-  if (catRes.error || subRes.error || prodRes.error) {
+  let finalCatData: unknown = catRes.data;
+  let finalCatError = catRes.error;
+  let finalProdData: unknown = prodRes.data;
+  let finalProdError = prodRes.error;
+
+  // Backward-compatible retry if 004_seo_fields.sql has not been applied yet.
+  if (isMissingColumnError(catRes.error)) {
+    const retryCat = await supabase
+      .from("categories")
+      .select(CATEGORY_BASE_COLS)
+      .order("sort_order", { ascending: true })
+      .order("name", { ascending: true });
+    finalCatData = retryCat.data;
+    finalCatError = retryCat.error;
+  }
+  if (isMissingColumnError(prodRes.error)) {
+    const retryProd = await supabase
+      .from("products")
+      .select(PRODUCT_BASE_COLS)
+      .eq("status", "published")
+      .order("name", { ascending: true });
+    finalProdData = retryProd.data;
+    finalProdError = retryProd.error;
+  }
+
+  if (finalCatError || subRes.error || finalProdError) {
     // Gracefully fall back if core migrations haven't been run yet in Supabase.
     return null;
   }
 
-  const productRows = (prodRes.data ?? []) as DbProductRow[];
-  const categoryRows = (catRes.data ?? []) as DbCategoryRow[];
+  const productRows = (finalProdData ?? []) as DbProductRow[];
+  const categoryRows = (finalCatData ?? []) as DbCategoryRow[];
   const subcategoryRows = (subRes.data ?? []) as DbSubcategoryRow[];
 
   if (categoryRows.length === 0 && productRows.length === 0) {
@@ -109,7 +143,7 @@ const getCachedPublicCatalog = unstable_cache(
     const live = await fetchPublicCatalogFromSupabase();
     return live ?? getStaticCatalogFallback();
   },
-  ["ayurco-public-catalog-v2"],
+  ["ayurco-public-catalog-v3"],
   {
     tags: [CATALOG_CACHE_TAG],
     revalidate: 60,
@@ -133,8 +167,11 @@ export function revalidateCatalogCache() {
   revalidatePath("/");
   revalidatePath("/products");
   revalidatePath("/products/");
+  revalidatePath("/products/[slug]", "page");
+  revalidatePath("/categories/[slug]", "page");
   revalidatePath("/blog");
   revalidatePath("/blog/");
+  revalidatePath("/blog/[slug]", "page");
   revalidatePath("/about");
   revalidatePath("/contract-manufacturing");
   revalidatePath("/contact");

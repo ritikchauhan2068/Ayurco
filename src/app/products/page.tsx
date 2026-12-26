@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ProductsCatalogue } from "@/components/ProductsCatalogue";
 import { getPublicCatalog } from "@/lib/catalog";
-import { ALL_PRODUCT_KEYWORDS, buildProductsCatalogJsonLd } from "@/lib/seo";
+import { ALL_PRODUCT_KEYWORDS, buildProductsCatalogJsonLd, safeJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title:
@@ -31,7 +31,7 @@ export default async function ProductsPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(catalogJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(catalogJsonLd) }}
       />
       <Suspense
         fallback={
