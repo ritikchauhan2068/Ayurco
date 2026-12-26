@@ -1,21 +1,21 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BlogArticleView } from "@/components/BlogArticleView";
-import { BLOG_ARTICLES, getBlogArticleBySlug } from "@/data/blog";
+import { getPublicCatalog } from "@/lib/catalog";
+
+export const revalidate = 60;
+export const dynamicParams = true;
 
 interface BlogPostPageProps {
   params: Promise<{ slug: string }>;
-}
-
-export async function generateStaticParams() {
-  return BLOG_ARTICLES.map((article) => ({ slug: article.slug }));
 }
 
 export async function generateMetadata({
   params,
 }: BlogPostPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const article = getBlogArticleBySlug(slug);
+  const catalog = await getPublicCatalog();
+  const article = catalog.blogs.find((item) => item.slug === slug);
 
   if (!article) {
     return {
@@ -31,11 +31,12 @@ export async function generateMetadata({
 
 export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const { slug } = await params;
-  const article = getBlogArticleBySlug(slug);
+  const catalog = await getPublicCatalog();
+  const article = catalog.blogs.find((item) => item.slug === slug);
 
   if (!article) {
     notFound();
   }
 
-  return <BlogArticleView article={article} />;
+  return <BlogArticleView article={article} allArticles={catalog.blogs} />;
 }

@@ -10,9 +10,10 @@ import {
   Phone,
 } from "lucide-react";
 import { COMPANY_INFO, buildWhatsAppUrl } from "@/data/company";
-import { CATEGORIES } from "@/data/products";
+import { useCatalog } from "@/components/CatalogProvider";
 
 export function Footer() {
+  const { categories: CATEGORIES } = useCatalog();
   const phoneHref = `tel:${COMPANY_INFO.primaryPhoneRaw}`;
 
   return (
@@ -43,7 +44,7 @@ export function Footer() {
             <p className="max-w-sm text-sm leading-relaxed text-ivory-200/80">
               Preserving ancient Ayurvedic wisdom while upholding disciplined
               modern quality assurance. Direct-factory B2B wholesale and
-              contract manufacturing from 5 kg minimum to unlimited scale since
+              contract manufacturing from 1 kg minimum to unlimited scale since
               1995.
             </p>
             <div className="flex flex-wrap items-center gap-3">
@@ -206,6 +207,16 @@ export function Footer() {
 
         <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-ivory-100/10 pt-6 text-xs text-ivory-200/65 sm:flex-row sm:items-center">
           <p>© {new Date().getFullYear()} {COMPANY_INFO.name}. All rights reserved.</p>
+          <p>
+            <a
+              href="https://wa.me/916397509639"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-gold-300 underline decoration-gold-400/40 underline-offset-4 transition-colors hover:text-gold-200"
+            >
+              Created By - Ritik Chauhan
+            </a>
+          </p>
           <p>Rooted in Tradition. Committed to Purity.</p>
         </div>
       </div>

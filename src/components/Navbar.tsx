@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { ChevronDown, Menu, MessageCircle, Phone, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { COMPANY_INFO, buildWhatsAppUrl } from "@/data/company";
-import { CATEGORIES } from "@/data/products";
+import { useCatalog } from "@/components/CatalogProvider";
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
@@ -18,6 +18,7 @@ const NAV_LINKS = [
 ];
 
 export function Navbar() {
+  const { categories: CATEGORIES } = useCatalog();
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);

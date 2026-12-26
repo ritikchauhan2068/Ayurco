@@ -13,25 +13,24 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { Tilt3DCard } from "@/components/Tilt3DCard";
 import { buildWhatsAppUrl } from "@/data/company";
+import { useCatalog } from "@/components/CatalogProvider";
 import {
-  PRODUCTS,
   type Product,
   formatMoqUnitValue,
   getPrimaryMoq,
   getProductImage,
 } from "@/data/products";
 
-const FLASHCARD_PRODUCTS: Product[] = PRODUCTS.filter(
-  (p) => Boolean(p.image) && p.featured !== false
-);
-
 interface ProductFlashcardsProps {
   onViewDetails: (product: Product) => void;
 }
 
 export function ProductFlashcards({ onViewDetails }: ProductFlashcardsProps) {
+  const { products, categories } = useCatalog();
   const prefersReducedMotion = useReducedMotion();
-  const flashProducts = FLASHCARD_PRODUCTS;
+  const flashProducts = products.filter(
+    (p) => Boolean(p.image) && p.featured !== false
+  );
 
   const [isHovered, setIsHovered] = useState(false);
   const [flippedIds, setFlippedIds] = useState<Record<string, boolean>>({});
@@ -134,7 +133,7 @@ export function ProductFlashcards({ onViewDetails }: ProductFlashcardsProps) {
                     <div className="absolute inset-0 flex flex-col overflow-hidden rounded-3xl border border-gold-500/35 bg-white shadow-md [backface-visibility:hidden]">
                       <div className="relative aspect-[4/3] w-full overflow-hidden bg-ivory-100">
                         <Image
-                          src={getProductImage(product)}
+                          src={getProductImage(product, categories)}
                           alt={`${product.name} — Ayurco Pharma`}
                           fill
                           sizes="(max-width: 640px) 90vw, 400px"

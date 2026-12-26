@@ -1,4 +1,4 @@
-export type CategorySlug =
+export type KnownCategorySlug =
   | "bhasma"
   | "vati-gutika"
   | "guggul"
@@ -11,7 +11,9 @@ export type CategorySlug =
   | "swarna-yukta"
   | "others";
 
-export type SubcategorySlug = "pishti" | "pak-avaleha";
+export type CategorySlug = KnownCategorySlug | (string & {});
+
+export type SubcategorySlug = "pishti" | "pak-avaleha" | (string & {});
 
 export type MoqUnit = "kg" | "gm" | "tablets" | "bottles";
 
@@ -27,9 +29,9 @@ export interface MoqOption {
 }
 
 export interface PackagingOption {
-  id: "bottle-30" | "bottle-60";
+  id: "bottle-30" | "bottle-40" | "bottle-60" | "bottle-80";
   label: string;
-  tabletsPerBottle: 30 | 60;
+  tabletsPerBottle: 30 | 40 | 60 | 80;
   minBottles: number;
   presets: number[];
 }
@@ -45,41 +47,68 @@ export const BOTTLE_PACKAGING_OPTIONS: PackagingOption[] = [
     presets: [100, 250, 500, 1000],
   },
   {
+    id: "bottle-40",
+    label: "40 Tablets Bottle",
+    tabletsPerBottle: 40,
+    minBottles: BOTTLE_PACKAGING_MOQ,
+    presets: [100, 250, 500, 1000],
+  },
+  {
     id: "bottle-60",
     label: "60 Tablets Bottle",
     tabletsPerBottle: 60,
     minBottles: BOTTLE_PACKAGING_MOQ,
     presets: [100, 250, 500, 1000],
   },
+  {
+    id: "bottle-80",
+    label: "80 Tablets Bottle",
+    tabletsPerBottle: 80,
+    minBottles: BOTTLE_PACKAGING_MOQ,
+    presets: [100, 250, 500, 1000],
+  },
 ];
 
 export interface ProductCategory {
+  id?: string;
   slug: CategorySlug;
   name: string;
   hindiName: string;
   description: string;
   image: string;
+  imageStoragePath?: string | null;
   count: number;
   moqSummary: string;
+  sortOrder?: number;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface ProductSubcategory {
   slug: SubcategorySlug;
+  categorySlug?: CategorySlug;
   name: string;
   hindiName: string;
   description: string;
   image?: string;
+  sortOrder?: number;
 }
+
+export type ProductStatus = "published" | "draft";
 
 export interface Product {
   id: string;
+  slug?: string;
   name: string;
   category: CategorySlug;
   categoryName: string;
   subcategory?: SubcategorySlug;
   subcategoryName?: string;
+  description?: string;
   image?: string;
   secondaryImage?: string;
+  imageStoragePath?: string | null;
+  secondaryImageStoragePath?: string | null;
   /** Strictly verified pack size printed on existing packshot image, if available */
   packSize?: string;
   /** Strictly verified short label from existing packshot image or category context */
@@ -94,6 +123,9 @@ export interface Product {
   moqLabel: string;
   /** Available bottle packaging options (30 / 60 Tablets Bottle, MOQ 100 Bottles) */
   bottlePackaging?: PackagingOption[];
+  status?: ProductStatus;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 const STANDARD_BULK_KG_OPTION: MoqOption = {
@@ -101,10 +133,10 @@ const STANDARD_BULK_KG_OPTION: MoqOption = {
   label: "Bulk Supply (kg)",
   unit: "kg",
   unitLabel: "kg",
-  minQty: 5,
+  minQty: 1,
   hasUpperLimit: false,
-  presets: [5, 25, 100, 500],
-  description: "Minimum 5 kg per formulation · No upper limit",
+  presets: [1, 5, 25, 100],
+  description: "Minimum 1 kg per formulation · No upper limit",
 };
 
 const SWARNA_YUKTA_MOQ_OPTIONS: MoqOption[] = [
@@ -153,7 +185,7 @@ export const CATEGORIES: ProductCategory[] = [
     description: "Traditional calcined mineral and metal preparations.",
     image: "/images/categories/bhasma.webp",
     count: 9,
-    moqSummary: "MOQ: 5 kg+ Bulk",
+    moqSummary: "MOQ: 1 kg+ Bulk",
   },
   {
     slug: "vati-gutika",
@@ -162,7 +194,7 @@ export const CATEGORIES: ProductCategory[] = [
     description: "Classical Ayurvedic tablets and pellets.",
     image: "/images/categories/vati-gutika.webp",
     count: 12,
-    moqSummary: "MOQ: 5 kg / 100 Bottles",
+    moqSummary: "MOQ: 1 kg / 100 Bottles",
   },
   {
     slug: "guggul",
@@ -171,7 +203,7 @@ export const CATEGORIES: ProductCategory[] = [
     description: "Natural Guggul resin based classical preparations.",
     image: "/images/categories/guggul.webp",
     count: 7,
-    moqSummary: "MOQ: 5 kg / 100 Bottles",
+    moqSummary: "MOQ: 1 kg / 100 Bottles",
   },
   {
     slug: "parpati",
@@ -180,7 +212,7 @@ export const CATEGORIES: ProductCategory[] = [
     description: "Thin flaky layered classical Ayurvedic preparations.",
     image: "/images/categories/parpati.webp",
     count: 5,
-    moqSummary: "MOQ: 5 kg+ Bulk",
+    moqSummary: "MOQ: 1 kg+ Bulk",
   },
   {
     slug: "churna",
@@ -189,7 +221,7 @@ export const CATEGORIES: ProductCategory[] = [
     description: "Finely ground single and polyherbal powder formulations.",
     image: "/images/categories/churna.webp",
     count: 11,
-    moqSummary: "MOQ: 5 kg+ Bulk",
+    moqSummary: "MOQ: 1 kg+ Bulk",
   },
   {
     slug: "kupipakva",
@@ -198,7 +230,7 @@ export const CATEGORIES: ProductCategory[] = [
     description: "Classical glass-flask (Kupi) processed formulations.",
     image: "/images/categories/kupipakva.webp",
     count: 5,
-    moqSummary: "MOQ: 5 kg+ Bulk",
+    moqSummary: "MOQ: 1 kg+ Bulk",
   },
   {
     slug: "loh-mandur",
@@ -207,7 +239,7 @@ export const CATEGORIES: ProductCategory[] = [
     description: "Classical iron-based Ayurvedic preparations.",
     image: "/images/categories/bhasma.webp",
     count: 8,
-    moqSummary: "MOQ: 5 kg / 100 Bottles",
+    moqSummary: "MOQ: 1 kg / 100 Bottles",
   },
   {
     slug: "ras-rasayan",
@@ -216,7 +248,7 @@ export const CATEGORIES: ProductCategory[] = [
     description: "Mineral-based classical rejuvenating formulations.",
     image: "/images/categories/kupipakva.webp",
     count: 7,
-    moqSummary: "MOQ: 5 kg / 100 Bottles",
+    moqSummary: "MOQ: 1 kg / 100 Bottles",
   },
   {
     slug: "bahumulya",
@@ -245,7 +277,7 @@ export const CATEGORIES: ProductCategory[] = [
     description: "Specialized Pishti and Pak / Avaleha classical preparations.",
     image: "/images/brand/background-scene.webp",
     count: 12,
-    moqSummary: "MOQ: 5 kg+ Bulk",
+    moqSummary: "MOQ: 1 kg+ Bulk",
   },
 ];
 
@@ -296,7 +328,7 @@ function makeProducts(
   }
 ): Product[] {
   const moqOptions = opts?.moqOptions ?? [STANDARD_BULK_KG_OPTION];
-  const moqLabel = opts?.moqLabel ?? "MOQ: 5 kg+ · No Limit";
+  const moqLabel = opts?.moqLabel ?? "MOQ: 1 kg+ · No Limit";
 
   return names.map((name) => ({
     id: slugify(name),
@@ -344,7 +376,7 @@ const RAW_PRODUCTS: Product[] = [
       "Classical Ayurvedic tablet · Packshot label: Improve digestion & liver care.",
     featured: true,
     moqOptions: [STANDARD_BULK_KG_OPTION],
-    moqLabel: "MOQ: 5 kg Bulk · 100 Bottles",
+    moqLabel: "MOQ: 1 kg Bulk · 100 Bottles",
     bottlePackaging: BOTTLE_PACKAGING_OPTIONS,
   },
   {
@@ -358,7 +390,7 @@ const RAW_PRODUCTS: Product[] = [
       "Classical Ayurvedic tablet · Packshot label: Used for urinary tract wellness.",
     featured: true,
     moqOptions: [STANDARD_BULK_KG_OPTION],
-    moqLabel: "MOQ: 5 kg Bulk · 100 Bottles",
+    moqLabel: "MOQ: 1 kg Bulk · 100 Bottles",
     bottlePackaging: BOTTLE_PACKAGING_OPTIONS,
   },
   {
@@ -372,7 +404,7 @@ const RAW_PRODUCTS: Product[] = [
       "Classical Ayurvedic tablet · Packshot label: Pain relieving & digestive support.",
     featured: false,
     moqOptions: [STANDARD_BULK_KG_OPTION],
-    moqLabel: "MOQ: 5 kg Bulk · 100 Bottles",
+    moqLabel: "MOQ: 1 kg Bulk · 100 Bottles",
     bottlePackaging: BOTTLE_PACKAGING_OPTIONS,
   },
   ...makeProducts(
@@ -391,7 +423,7 @@ const RAW_PRODUCTS: Product[] = [
     "Vati-Gutika",
     "Classical Ayurvedic tablet and gutika formulation.",
     {
-      moqLabel: "MOQ: 5 kg Bulk · 100 Bottles",
+      moqLabel: "MOQ: 1 kg Bulk · 100 Bottles",
       bottlePackaging: BOTTLE_PACKAGING_OPTIONS,
     }
   ),
@@ -408,7 +440,7 @@ const RAW_PRODUCTS: Product[] = [
       "Natural Guggul resin formulation · Packshot label: Glandular & hormonal support.",
     featured: true,
     moqOptions: [STANDARD_BULK_KG_OPTION],
-    moqLabel: "MOQ: 5 kg Bulk · 100 Bottles",
+    moqLabel: "MOQ: 1 kg Bulk · 100 Bottles",
     bottlePackaging: BOTTLE_PACKAGING_OPTIONS,
   },
   {
@@ -421,7 +453,7 @@ const RAW_PRODUCTS: Product[] = [
     verifiedNote:
       "Natural Guggul resin formulation · Packshot label: Blood cleanser & anti-inflammatory support.",
     moqOptions: [STANDARD_BULK_KG_OPTION],
-    moqLabel: "MOQ: 5 kg Bulk · 100 Bottles",
+    moqLabel: "MOQ: 1 kg Bulk · 100 Bottles",
     bottlePackaging: BOTTLE_PACKAGING_OPTIONS,
   },
   {
@@ -434,7 +466,7 @@ const RAW_PRODUCTS: Product[] = [
     verifiedNote:
       "Natural Guggul resin formulation · Packshot label: Urinary wellness support.",
     moqOptions: [STANDARD_BULK_KG_OPTION],
-    moqLabel: "MOQ: 5 kg Bulk · 100 Bottles",
+    moqLabel: "MOQ: 1 kg Bulk · 100 Bottles",
     bottlePackaging: BOTTLE_PACKAGING_OPTIONS,
   },
   {
@@ -448,7 +480,7 @@ const RAW_PRODUCTS: Product[] = [
       "Natural Guggul resin formulation · Packshot label: Digestive & metabolic support.",
     featured: true,
     moqOptions: [STANDARD_BULK_KG_OPTION],
-    moqLabel: "MOQ: 5 kg Bulk · 100 Bottles",
+    moqLabel: "MOQ: 1 kg Bulk · 100 Bottles",
     bottlePackaging: BOTTLE_PACKAGING_OPTIONS,
   },
   {
@@ -461,7 +493,7 @@ const RAW_PRODUCTS: Product[] = [
     verifiedNote:
       "Natural Guggul resin formulation · Packshot label: Musculoskeletal & nervous system support.",
     moqOptions: [STANDARD_BULK_KG_OPTION],
-    moqLabel: "MOQ: 5 kg Bulk · 100 Bottles",
+    moqLabel: "MOQ: 1 kg Bulk · 100 Bottles",
     bottlePackaging: BOTTLE_PACKAGING_OPTIONS,
   },
   {
@@ -475,7 +507,7 @@ const RAW_PRODUCTS: Product[] = [
       "Natural Guggul resin formulation · Packshot label: Joint & arthritis support.",
     featured: true,
     moqOptions: [STANDARD_BULK_KG_OPTION],
-    moqLabel: "MOQ: 5 kg Bulk · 100 Bottles",
+    moqLabel: "MOQ: 1 kg Bulk · 100 Bottles",
     bottlePackaging: BOTTLE_PACKAGING_OPTIONS,
   },
   ...makeProducts(
@@ -484,7 +516,7 @@ const RAW_PRODUCTS: Product[] = [
     "Guggul",
     "Natural Guggul resin based classical preparation.",
     {
-      moqLabel: "MOQ: 5 kg Bulk · 100 Bottles",
+      moqLabel: "MOQ: 1 kg Bulk · 100 Bottles",
       bottlePackaging: BOTTLE_PACKAGING_OPTIONS,
     }
   ),
@@ -553,7 +585,7 @@ const RAW_PRODUCTS: Product[] = [
     "Loh / Mandur",
     "Classical iron-based therapeutic preparation.",
     {
-      moqLabel: "MOQ: 5 kg Bulk · 100 Bottles",
+      moqLabel: "MOQ: 1 kg Bulk · 100 Bottles",
       bottlePackaging: BOTTLE_PACKAGING_OPTIONS,
     }
   ),
@@ -573,7 +605,7 @@ const RAW_PRODUCTS: Product[] = [
     "Ras - Rasayan",
     "Mineral-based classical rejuvenating formulation.",
     {
-      moqLabel: "MOQ: 5 kg Bulk · 100 Bottles",
+      moqLabel: "MOQ: 1 kg Bulk · 100 Bottles",
       bottlePackaging: BOTTLE_PACKAGING_OPTIONS,
     }
   ),
@@ -775,9 +807,13 @@ export function getCategoryBySlug(slug?: string): ProductCategory | undefined {
   return CATEGORIES.find((c) => c.slug === slug);
 }
 
-export function getProductImage(product: Product): string {
+export function getProductImage(
+  product: Product,
+  categoriesList?: ProductCategory[]
+): string {
   if (product.image) return product.image;
-  const cat = getCategoryBySlug(product.category);
+  const sourceCategories = categoriesList ?? CATEGORIES;
+  const cat = sourceCategories.find((c) => c.slug === product.category);
   return cat?.image ?? "/images/brand/background-scene.webp";
 }
 

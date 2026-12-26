@@ -47,13 +47,19 @@ export interface PrivateLabelBottle {
   prefillCategory: string;
 }
 
+export const TABLET_PER_BOTTLE_MIN = 40;
+export const TABLET_PER_BOTTLE_MAX = 80;
+export const TABLET_PER_BOTTLE_RULE = "40–80 Tablets / Bottle*";
+export const TABLET_PER_BOTTLE_CONDITION =
+  "*Conditions apply — final tablet count per bottle (minimum 40, maximum 80) depends on tablet size, formulation density, and container volume.";
+
 export const PRIVATE_LABEL_SHOWCASE: PrivateLabelBottle[] = [
   {
     id: "hdpe-60-vati",
     title: "60 Tablets HDPE Bottle",
     subtitle: "Vati-Gutika · Classical Tablets",
-    moq: "MOQ 100 Bottles",
-    finish: "Induction seal · Ribbed child-safe cap · Custom wrap label",
+    moq: "MOQ 100 Bottles · 40–80 Tabs/Bottle*",
+    finish: "Induction seal · Ribbed child-safe cap · Custom wrap label · *Conditions apply",
     idealFor: "Arogyavardhini Vati, Chandraprabha Vati, Loh / Mandur & daily tablets",
     image: "/images/private-label/hdpe-60-vati.jpg",
     alt: "White 60-tablet HDPE bottle with private-label mockup reading Your Brand Name",
@@ -61,21 +67,21 @@ export const PRIVATE_LABEL_SHOWCASE: PrivateLabelBottle[] = [
   },
   {
     id: "pet-30-swarna",
-    title: "30 Tablets Gold-Cap PET & Box",
+    title: "Gold-Cap PET Bottle & Box (40–80 Tabs*)",
     subtitle: "Swarna Yukta · Ras Rasayan",
-    moq: "MOQ 100 Bottles",
-    finish: "Clear PET jar · Metallic gold cap · Embossed outer carton",
+    moq: "MOQ 100 Bottles · 40–80 Tabs/Bottle*",
+    finish: "Clear PET jar · Metallic gold cap · Embossed outer carton · *Conditions apply",
     idealFor: "Rasraj Ras, Vasant Kusumakar Ras, Yogendra Ras & premium lines",
     image: "/images/private-label/pet-30-swarna.jpg",
-    alt: "Clear 30-tablet PET bottle with gold cap and carton box reading Your Brand Name",
+    alt: "Clear PET bottle with gold cap and carton box reading Your Brand Name",
     prefillCategory: "Kupipakva & Swarna Yog",
   },
   {
     id: "hdpe-60-guggul",
     title: "60 Tablets Guggulu Bottle",
     subtitle: "Guggulu Kalpa · Herbal Resins",
-    moq: "MOQ 100 Bottles",
-    finish: "Moisture-lock HDPE · Matte or gloss print · Batch & MRP coding",
+    moq: "MOQ 100 Bottles · 40–80 Tabs/Bottle*",
+    finish: "Moisture-lock HDPE · Matte or gloss print · Batch & MRP coding · *Conditions apply",
     idealFor: "Yograj Guggul, Kanchnar Guggul, Triphala Guggul & Kaishore Guggul",
     image: "/images/private-label/hdpe-60-guggul.jpg",
     alt: "White 60-tablet Guggulu HDPE bottle with private-label mockup reading Your Brand Name",
@@ -211,6 +217,38 @@ export const CONTRACT_CAPABILITIES: ContractCapability[] = [
     image: "/images/categories/churna.webp",
     catalogueHref: "/products?category=churna",
   },
+  {
+    id: "capsule-filling-third-party",
+    title: "Capsule Filling (Third-Party)",
+    sanskritLabel: "कैप्सूल फिलिंग",
+    summary:
+      "Third-party hard gelatin and vegetarian HPMC capsule filling for classical powders, proprietary herbal blends, and Rasayan formulas with uniform fill weight and moisture protection.",
+    examples: [
+      "HPMC Veg Capsules",
+      "Hard Gelatin Capsules",
+      "Classical Herbal Blends",
+      "Custom Proprietary Formulas",
+    ],
+    packagingFormats: "HDPE bottles (MOQ 100), blister strips, bulk sealed packs",
+    image: "/images/private-label/capsule-filling.jpg",
+    catalogueHref: "/products",
+  },
+  {
+    id: "blister-packing-custom",
+    title: "Blister Packing (Client Requirement)",
+    sanskritLabel: "ब्लिस्टर पैकिंग",
+    summary:
+      "Custom Alu-Alu and clear PVC-Alu blister packing for tablets and capsules tailored to your strip layout, cavity count, foil branding, and outer carton specifications.",
+    examples: [
+      "Alu-Alu Moisture Barrier",
+      "Clear PVC-Alu Strips",
+      "Tablet & Capsule Blisters",
+      "Custom Printed Foil & Cartons",
+    ],
+    packagingFormats: "Client-specified strip count, foil printing & mono cartons",
+    image: "/images/private-label/blister-packing.jpg",
+    catalogueHref: "/products",
+  },
 ];
 
 export const CONTRACT_WORKFLOW: ContractWorkflowStep[] = [
@@ -250,22 +288,22 @@ export const CONTRACT_WORKFLOW: ContractWorkflowStep[] = [
 
 export const PACKAGING_STANDARDS: PackagingStandard[] = [
   {
-    title: "Primary Containers & Moisture Seals",
+    title: "Custom Bottle Fills (40–80 Tablets/Bottle*)",
     description:
-      "HDPE pharmaceutical bottles, amber glass vials for Bhasma and Kupipakva lines, and induction-sealed closures protect potency against humidity and light.",
-    formats: "Amber glass · Virgin HDPE · Food-grade PET jars",
+      "HDPE pharmaceutical bottles, amber glass vials, and food-grade PET containers with induction-sealed closures. Tablet bottle packing supports minimum 40 to maximum 80 tablets per bottle* (*Conditions apply based on tablet size and container volume).",
+    formats: "40–80 Tabs/Bottle* · MOQ 100 Bottles · Amber glass & HDPE",
   },
   {
-    title: "In-House Labeling & Carton Finishing",
+    title: "Third-Party Capsule Filling & Blister Packing",
     description:
-      "All label application, batch coding, MRP/MFD stamping, and secondary carton folding take place inside our facility so dispatch remains fast and verified.",
-    formats: "Custom printed labels · Tamper-evident shrink sleeves",
+      "Dedicated third-party capsule filling (HPMC veg and hard gelatin) alongside Alu-Alu and PVC-Alu blister packing executed strictly as per client strip layout, cavity count, and foil branding requirements.",
+    formats: "Capsule Filling · Alu-Alu / PVC-Alu Blisters · Custom Strips",
   },
   {
-    title: "Batch Traceability & Quality Records",
+    title: "In-House Labeling & Batch Traceability",
     description:
-      "Each lot carries raw herb sourcing logs, in-process Shodhana/Mardana milestones, and finished batch inspection sheets for transparent partner documentation.",
-    formats: "Lot traceability · Organoleptic & Pariksha logs",
+      "Label application, batch coding, MRP/MFD stamping, and secondary carton folding take place inside our Hathras unit with raw herb sourcing logs, Shodhana/Mardana milestones, and Pariksha sheets.",
+    formats: "Custom printed labels · Shrink sleeves · Lot traceability",
   },
 ];
 
@@ -286,14 +324,19 @@ export const CONTRACT_FAQS: ContractFaqItem[] = [
       "Yes, physical evaluation samples are provided for standard Churnas, Vati-Gutikas, and Guggulu formulations once specifications are reviewed. Due to raw bullion valuation, Swarna-yukta (gold-containing) formulations are sampled on billed pilot terms.",
   },
   {
-    question: "What are the minimum order quantities (MOQs)?",
+    question: "What are the minimum order quantities (MOQs) and bottle tablet limits?",
     answer:
-      "Standard bulk categories start at 5 kg per formulation with no maximum limit. Swarna Yukta formulations carry a minimum of 1,000 tablets or 100 gm bulk per order. Bahumulya Bhasma items carry individual MOQs (Swarna Bhasma: 10 gm; Rajat Bhasma: 100 gm; Gomed Madi, Nilmadi, Panna & Pukhraj Bhasma: 250 gm; Mukta Bhasma: 500 gm). Bottle packaging (30 Tablets Bottle or 60 Tablets Bottle) requires a minimum of 100 bottles.",
+      "Standard bulk categories start at 1 kg per formulation with no maximum limit. Swarna Yukta formulations carry a minimum of 1,000 tablets or 100 gm bulk per order. Bahumulya Bhasma items carry individual MOQs (Swarna Bhasma: 10 gm; Rajat Bhasma: 100 gm; Gomed Madi, Nilmadi, Panna & Pukhraj Bhasma: 250 gm; Mukta Bhasma: 500 gm). Bottle packaging requires a minimum of 100 bottles with a minimum of 40 and maximum of 80 tablets per bottle* (*Conditions apply based on tablet size, formulation density, and container volume). We also offer third-party capsule filling and custom blister packing as per client requirement.",
+  },
+  {
+    question: "Do you provide third-party capsule filling and custom blister packing?",
+    answer:
+      "Yes. Alongside tablets and classical preparations, we offer third-party capsule filling (HPMC vegetarian and hard gelatin capsules) as well as Alu-Alu and PVC-Alu blister packing configured to your required cavity count, strip layout, and foil artwork.",
   },
   {
     question: "Do I need to supply packaging artwork and jars, or do you handle everything?",
     answer:
-      "We can work either way. We source standard HDPE jars, amber glass vials, PET containers, and tamper-evident closures on a turnkey basis, or pack into client-supplied custom vessels once dimensions and seal compatibility are verified.",
+      "We can work either way. We source standard HDPE jars, amber glass vials, PET containers, blister foils, and tamper-evident closures on a turnkey basis, or pack into client-supplied custom vessels once dimensions and seal compatibility are verified.",
   },
   {
     question: "Where is manufacturing located and how is pan-India delivery managed?",

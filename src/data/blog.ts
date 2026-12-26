@@ -39,6 +39,11 @@ export interface BlogArticle {
   sections: BlogSection[];
   relatedCategorySlug?: string;
   relatedProductName?: string;
+  coverImageStoragePath?: string | null;
+  status?: "published" | "draft";
+  sortOrder?: number;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export const BLOG_CATEGORIES = [

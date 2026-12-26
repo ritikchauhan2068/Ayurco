@@ -25,22 +25,48 @@ import {
   CONTRACT_WORKFLOW,
   PACKAGING_STANDARDS,
   PRIVATE_LABEL_SHOWCASE,
+  TABLET_PER_BOTTLE_CONDITION,
+  TABLET_PER_BOTTLE_MAX,
+  TABLET_PER_BOTTLE_MIN,
+  TABLET_PER_BOTTLE_RULE,
 } from "@/data/contractManufacturing";
 
 const SCOPE_OPTIONS = [
   "Classical Shastrokt Private Label",
   "Custom / Proprietary Formulation",
+  "Third-Party Capsule Filling",
+  "Blister Packing (Client Requirement)",
   "Bulk Unpacked / Institutional Supply",
   "Both Classical & Custom Range",
 ];
 
+const FMT_CUSTOM_BOTTLE = "Custom Bottle Fill (40–80 Tablets/Bottle* · MOQ 100)";
+const FMT_BOTTLE_60 = "60 Tablets Bottle (MOQ 100 Bottles)";
+const FMT_BOTTLE_30 = "30 Tablets Bottle (MOQ 100 Bottles)";
+const FMT_GOLD_PET = "Gold-Cap PET Bottle + Carton (40–80 Tabs* · MOQ 100)";
+const FMT_CAPSULE_FILLING = "Third-Party Capsule Filling (Bottles / Bulk)";
+const FMT_BLISTER_PACKING = "Blister Packing (As Per Client Requirement)";
+const FMT_BULK_1KG = "Bulk Supply — 1 kg+ (Foil Pouch / HDPE Drum)";
+const FMT_BAHUMULYA = "Bahumulya Precious Bhasma (10–500 gm by product)";
+const FMT_CLIENT_CUSTOM = "Custom Client-Supplied Container";
+
+const BOTTLE_PACKAGING_FORMATS = new Set([
+  FMT_CUSTOM_BOTTLE,
+  FMT_BOTTLE_60,
+  FMT_BOTTLE_30,
+  FMT_GOLD_PET,
+]);
+
 const PACKAGING_FORMAT_OPTIONS = [
-  "60 Tablets Bottle (MOQ 100 Bottles)",
-  "30 Tablets Bottle (MOQ 100 Bottles)",
-  "30 Tablets Gold-Cap PET + Carton (MOQ 100 Bottles)",
-  "Bulk Supply — 5 kg+ (Foil Pouch / HDPE Drum)",
-  "Bahumulya Precious Bhasma (10–500 gm by product)",
-  "Custom Client-Supplied Container",
+  FMT_CUSTOM_BOTTLE,
+  FMT_BOTTLE_60,
+  FMT_BOTTLE_30,
+  FMT_GOLD_PET,
+  FMT_CAPSULE_FILLING,
+  FMT_BLISTER_PACKING,
+  FMT_BULK_1KG,
+  FMT_BAHUMULYA,
+  FMT_CLIENT_CUSTOM,
 ];
 
 const WORKFLOW_ICONS = [ClipboardCheck, FlaskConical, PackageCheck, Truck];
@@ -53,9 +79,8 @@ export function ContractManufacturingView() {
   const [selectedCategory, setSelectedCategory] = useState(
     CONTRACT_CAPABILITIES[0].title
   );
-  const [packagingFormat, setPackagingFormat] = useState(
-    PACKAGING_FORMAT_OPTIONS[0]
-  );
+  const [packagingFormat, setPackagingFormat] = useState(FMT_CUSTOM_BOTTLE);
+  const [tabletsPerBottle, setTabletsPerBottle] = useState("60");
   const [scope, setScope] = useState(SCOPE_OPTIONS[0]);
   const [batchSize, setBatchSize] = useState("");
   const [notes, setNotes] = useState("");
@@ -64,6 +89,14 @@ export function ContractManufacturingView() {
   const [submittedWhatsAppUrl, setSubmittedWhatsAppUrl] = useState<
     string | null
   >(null);
+
+  const isBottleFormat = BOTTLE_PACKAGING_FORMATS.has(packagingFormat);
+  const parsedTabletsPerBottle = Number(tabletsPerBottle);
+  const isTabletCountValid =
+    tabletsPerBottle.trim() !== "" &&
+    Number.isInteger(parsedTabletsPerBottle) &&
+    parsedTabletsPerBottle >= TABLET_PER_BOTTLE_MIN &&
+    parsedTabletsPerBottle <= TABLET_PER_BOTTLE_MAX;
 
   const scrollToQuoteDesk = () => {
     setSubmittedWhatsAppUrl(null);
@@ -75,6 +108,13 @@ export function ContractManufacturingView() {
 
   const prefillCategoryAndScroll = (categoryTitle: string) => {
     setSelectedCategory(categoryTitle);
+    if (categoryTitle === "Capsule Filling (Third-Party)") {
+      setPackagingFormat(FMT_CAPSULE_FILLING);
+      setScope("Third-Party Capsule Filling");
+    } else if (categoryTitle === "Blister Packing (Client Requirement)") {
+      setPackagingFormat(FMT_BLISTER_PACKING);
+      setScope("Blister Packing (Client Requirement)");
+    }
     scrollToQuoteDesk();
   };
 
@@ -84,9 +124,11 @@ export function ContractManufacturingView() {
   ) => {
     setSelectedCategory(categoryTitle);
     if (bottleId === "pet-30-swarna") {
-      setPackagingFormat(PACKAGING_FORMAT_OPTIONS[2]);
+      setPackagingFormat(FMT_GOLD_PET);
+      setTabletsPerBottle("40");
     } else {
-      setPackagingFormat(PACKAGING_FORMAT_OPTIONS[0]);
+      setPackagingFormat(FMT_BOTTLE_60);
+      setTabletsPerBottle("60");
     }
     setBatchSize("100 bottles");
     scrollToQuoteDesk();
@@ -118,6 +160,13 @@ export function ContractManufacturingView() {
       }
     }
 
+    if (isBottleFormat && !isTabletCountValid) {
+      setErrorMsg(
+        `Tablets per bottle must be a whole number between ${TABLET_PER_BOTTLE_MIN} and ${TABLET_PER_BOTTLE_MAX}* (*Conditions apply).`
+      );
+      return;
+    }
+
     const messageLines = [
       "Namaste Ayurco Pharma! Contract Manufacturing / Private-Label Enquiry:",
       `Brand / Company: ${cleanBrand}`,
@@ -126,6 +175,9 @@ export function ContractManufacturingView() {
       cleanEmail ? `Email: ${cleanEmail}` : null,
       `Dosage Category: ${selectedCategory}`,
       `Packaging Format: ${packagingFormat}`,
+      isBottleFormat
+        ? `Tablets Per Bottle: ${parsedTabletsPerBottle}* (*Conditions apply — 40 to 80 range)`
+        : null,
       `Manufacturing Scope: ${scope}`,
       cleanBatch ? `Target Batch / Quantity: ${cleanBatch}` : null,
       cleanNotes ? `Formula & Packaging Notes: ${cleanNotes}` : null,
@@ -158,8 +210,10 @@ export function ContractManufacturingView() {
               </h1>
               <p className="max-w-xl text-sm leading-relaxed text-ink-700 sm:text-base">
                 Clean, turnkey contract manufacturing from Ayurco Pharma —
-                formulation, filling, sealing, and custom labeling across 350+
-                Shastrokt preparations with your brand name on every bottle.
+                formulation, bottle filling ({TABLET_PER_BOTTLE_RULE}),
+                third-party capsule filling, custom blister packing, and
+                labeling across 350+ Shastrokt preparations with your brand
+                name.
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -202,10 +256,10 @@ export function ContractManufacturingView() {
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-forest-800/10 px-5 py-3 text-xs text-ink-600">
                   <span>
-                    Sample white-label formats printed with your brand name
+                    Capsule filling &amp; custom blister packing also available
                   </span>
                   <span className="font-semibold text-forest-900 tabular-nums">
-                    30 / 60 Tablets Bottle · MOQ 100 Bottles
+                    {TABLET_PER_BOTTLE_RULE} · MOQ 100 Bottles
                   </span>
                 </div>
               </div>
@@ -232,18 +286,18 @@ export function ContractManufacturingView() {
             </div>
             <div>
               <dd className="font-serif text-3xl font-semibold text-forest-950 tabular-nums">
-                100 Min
+                40–80*
               </dd>
               <dt className="mt-1 text-xs text-ink-600">
-                Bottles MOQ (30 or 60 Tablets)
+                Tablets / Bottle (*Conditions Apply)
               </dt>
             </div>
             <div>
               <dd className="font-serif text-3xl font-semibold text-forest-950 tabular-nums">
-                5 kg+
+                100 Min
               </dd>
               <dt className="mt-1 text-xs text-ink-600">
-                Standard Bulk Supply · Pan-India
+                Bottles MOQ · Capsules &amp; Blisters
               </dt>
             </div>
           </dl>
@@ -336,21 +390,28 @@ export function ContractManufacturingView() {
             ))}
           </div>
 
-          {/* Clean Hairline MOQ Reference Line */}
-          <div className="mt-10 flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-t border-forest-800/10 pt-5 text-xs text-ink-600">
-            <p>
-              <strong className="text-forest-950">Bulk MOQ:</strong> 5 kg+
-              standard ·{" "}
-              <strong className="text-forest-950">Swarna Yukta:</strong> 1,000
-              tablets / 100 gm ·{" "}
-              <strong className="text-forest-950">Bahumulya:</strong> 10–500 gm
-              product-wise ·{" "}
-              <strong className="text-forest-950">Bottles:</strong> 100 min (30
-              / 60 tab)
-            </p>
+          {/* Clean Hairline MOQ & Condition Reference Line */}
+          <div className="mt-10 flex flex-col justify-between gap-3 border-t border-forest-800/10 pt-5 text-xs text-ink-600 sm:flex-row sm:items-end">
+            <div className="space-y-1">
+              <p>
+                <strong className="text-forest-950">Bulk MOQ:</strong> 1 kg+
+                standard ·{" "}
+                <strong className="text-forest-950">Swarna Yukta:</strong> 1,000
+                tablets / 100 gm ·{" "}
+                <strong className="text-forest-950">Bahumulya:</strong> 10–500 gm
+                product-wise ·{" "}
+                <strong className="text-forest-950">Bottles:</strong> 100 min (
+                {TABLET_PER_BOTTLE_RULE}) ·{" "}
+                <strong className="text-forest-950">Services:</strong> Third-Party
+                Capsule Filling &amp; Custom Blister Packing
+              </p>
+              <p className="text-[11px] text-ink-500">
+                {TABLET_PER_BOTTLE_CONDITION}
+              </p>
+            </div>
             <a
               href={`tel:${COMPANY_INFO.primaryPhoneRaw}`}
-              className="inline-flex items-center gap-1.5 font-semibold text-forest-900 hover:text-gold-600 whitespace-nowrap"
+              className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-forest-900 hover:text-gold-600 whitespace-nowrap"
             >
               <Phone className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{COMPANY_INFO.primaryPhone}</span>
@@ -372,7 +433,8 @@ export function ContractManufacturingView() {
               </h2>
               <p className="mt-2 text-sm text-ink-700 sm:text-base">
                 Manufacture any of our classical formulations under your private
-                label or collaborate on custom herbal blends across six lines.
+                label — including third-party capsule filling and custom blister
+                packing as per client requirement — across eight lines.
               </p>
             </div>
             <Link
@@ -384,7 +446,7 @@ export function ContractManufacturingView() {
             </Link>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
             {CONTRACT_CAPABILITIES.map((cap) => (
               <article
                 key={cap.id}
@@ -395,7 +457,7 @@ export function ContractManufacturingView() {
                     src={cap.image}
                     alt={`${cap.title} contract manufacturing capability`}
                     fill
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
                     className="object-cover"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-forest-950/75 via-forest-950/20 to-transparent" />
@@ -776,7 +838,15 @@ export function ContractManufacturingView() {
                       <select
                         id="cm-packaging"
                         value={packagingFormat}
-                        onChange={(e) => setPackagingFormat(e.target.value)}
+                        onChange={(e) => {
+                          const next = e.target.value;
+                          setPackagingFormat(next);
+                          if (next === FMT_BOTTLE_30) {
+                            setTabletsPerBottle("40");
+                          } else if (next === FMT_BOTTLE_60) {
+                            setTabletsPerBottle("60");
+                          }
+                        }}
                         className="mt-1.5 w-full rounded-xl border border-forest-800/20 bg-ivory-50 px-4 py-3 text-sm text-ink-900 focus:border-forest-800 focus:outline-none focus:ring-2 focus:ring-gold-400/50"
                       >
                         {PACKAGING_FORMAT_OPTIONS.map((opt) => (
@@ -787,6 +857,51 @@ export function ContractManufacturingView() {
                       </select>
                     </div>
                   </div>
+
+                  {isBottleFormat && (
+                    <div className="rounded-2xl border border-gold-500/40 bg-ivory-50 p-4">
+                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                          <label
+                            htmlFor="cm-tabs-per-bottle"
+                            className="block text-xs font-semibold tracking-wider text-forest-900 uppercase"
+                          >
+                            Tablets Per Bottle (Min {TABLET_PER_BOTTLE_MIN} – Max{" "}
+                            {TABLET_PER_BOTTLE_MAX})*
+                          </label>
+                          <p className="mt-0.5 text-[11px] text-ink-600">
+                            {TABLET_PER_BOTTLE_CONDITION}
+                          </p>
+                        </div>
+                        <input
+                          id="cm-tabs-per-bottle"
+                          type="number"
+                          min={TABLET_PER_BOTTLE_MIN}
+                          max={TABLET_PER_BOTTLE_MAX}
+                          step={1}
+                          inputMode="numeric"
+                          value={tabletsPerBottle}
+                          onChange={(e) => setTabletsPerBottle(e.target.value)}
+                          aria-invalid={!isTabletCountValid}
+                          className={`w-full shrink-0 rounded-xl border bg-white px-4 py-2.5 text-sm font-semibold text-forest-950 tabular-nums focus:outline-none focus:ring-2 sm:w-28 ${
+                            isTabletCountValid
+                              ? "border-forest-800/20 focus:border-forest-800 focus:ring-gold-400/50"
+                              : "border-red-400 focus:border-red-500 focus:ring-red-200"
+                          }`}
+                        />
+                      </div>
+                      {!isTabletCountValid && (
+                        <p
+                          role="alert"
+                          className="mt-2 text-xs font-medium text-red-700"
+                        >
+                          Please enter a whole number between{" "}
+                          {TABLET_PER_BOTTLE_MIN} and {TABLET_PER_BOTTLE_MAX}{" "}
+                          tablets per bottle* (*Conditions apply).
+                        </p>
+                      )}
+                    </div>
+                  )}
 
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     <div>

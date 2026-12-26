@@ -24,20 +24,26 @@ export interface ManufacturingStage {
 }
 
 export interface TestimonialItem {
+  id?: string;
   quote: string;
   author: string;
   label: string;
   productMentioned?: string;
+  rating?: number;
+  sortOrder?: number;
+  status?: "published" | "draft";
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export const COMPANY_INFO = {
   name: "Ayurco Pharma",
   tagline: "B2B Bulk Ayurveda · Est. 1995",
   subtitle:
-    "Direct B2B manufacturer & wholesale supplier of 350+ authentic Shastrokt Ayurvedic formulations. Standard bulk MOQ 5 kg with product-specific MOQs for Swarna Yukta & Bahumulya.",
+    "Direct B2B manufacturer & wholesale supplier of 350+ authentic Shastrokt Ayurvedic formulations. Standard bulk MOQ 1 kg with product-specific MOQs for Swarna Yukta & Bahumulya.",
   foundedYear: 1995,
-  moqKg: 5,
-  moqLabel: "5 kg Minimum · No Upper Limit",
+  moqKg: 1,
+  moqLabel: "1 kg Minimum · No Upper Limit",
   address: "Nagla Sardar, Kachaura, Hathras, Uttar Pradesh - 204211",
   coordinates: {
     lat: 27.685788076194918,
@@ -60,7 +66,7 @@ export const COMPANY_INFO = {
     instagramHandle: "@ayurco_pharma20",
   },
   stats: [
-    { value: "5 kg+", label: "Minimum Order" },
+    { value: "1 kg+", label: "Minimum Order" },
     { value: "30+", label: "Years Legacy" },
     { value: "350+", label: "B2B Formulations" },
   ],
@@ -69,9 +75,9 @@ export const COMPANY_INFO = {
 export const WHY_CHOOSE_ITEMS = [
   {
     number: "01",
-    title: "5 kg MOQ · No Upper Limit",
+    title: "1 kg MOQ · No Upper Limit",
     description:
-      "Start from a flexible 5 kg minimum batch or scale directly to multi-ton commercial wholesale orders with zero quantity ceiling.",
+      "Start from a flexible 1 kg minimum batch or scale directly to multi-ton commercial wholesale orders with zero quantity ceiling.",
   },
   {
     number: "02",
@@ -229,7 +235,7 @@ export const MANUFACTURING_STAGES: ManufacturingStage[] = [
 export const TESTIMONIALS: TestimonialItem[] = [
   {
     quote:
-      "We started with 5 kg trial lots of Guggul and Churna and scaled smoothly to 250 kg+ monthly reorders. Purity and dispatch consistency remain unmatched.",
+      "We started with 1 kg trial lots of Guggul and Churna and scaled smoothly to 250 kg+ monthly reorders. Purity and dispatch consistency remain unmatched.",
     author: "Dr. Suresh Patel",
     label: "Medical Director · Ayurvedic Hospital Chain",
   },
@@ -242,7 +248,7 @@ export const TESTIMONIALS: TestimonialItem[] = [
   },
   {
     quote:
-      "As a D2C Ayurveda startup, having a 5 kg MOQ with zero upper limit let us test six formulations quickly before scaling national inventory.",
+      "As a D2C Ayurveda startup, having a 1 kg MOQ with zero upper limit let us test six formulations quickly before scaling national inventory.",
     author: "Ananya Verma",
     label: "Co-Founder · Wellness Brand Partner",
   },
@@ -289,7 +295,7 @@ export function buildWhatsAppUrl(params: {
       ? ` — Quantity: *${quantityKg} kg*`
       : moqSummary
         ? ` (${moqSummary})`
-        : " (MOQ 5 kg+, No Limit)";
+        : " (MOQ 1 kg+, No Limit)";
   const packText = packaging ? ` · Packaging: ${packaging}` : "";
 
   if (customMessage) {
@@ -314,7 +320,7 @@ export function buildWhatsAppUrl(params: {
     switch (topic) {
       case "bulk":
         text =
-          "Namaste Ayurco Pharma! I would like a B2B bulk wholesale quote (5 kg minimum for standard bulk; product-specific MOQ for Swarna Yukta & Bahumulya; 100 bottles min for bottle packaging). Please share your wholesale rate list and dispatch terms.";
+          "Namaste Ayurco Pharma! I would like a B2B bulk wholesale quote (1 kg minimum for standard bulk; product-specific MOQ for Swarna Yukta & Bahumulya; 100 bottles min for bottle packaging). Please share your wholesale rate list and dispatch terms.";
         break;
       case "distributorship":
         text =

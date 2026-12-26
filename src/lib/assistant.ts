@@ -11,8 +11,9 @@ import {
   OTHERS_SUBCATEGORIES,
   PRODUCTS,
   type Product,
+  type ProductCategory,
+  type ProductSubcategory,
   formatMoqUnitValue,
-  getCategoryBySlug,
   getPrimaryMoq,
   getProductImage,
 } from "@/data/products";
@@ -33,21 +34,34 @@ function normalize(input: string): string {
 }
 
 function attachThumbnails(
-  products: Product[]
+  products: Product[],
+  categories: ProductCategory[]
 ): Array<Product & { thumbnail: string }> {
   return products.map((p) => ({
     ...p,
-    thumbnail: getProductImage(p),
+    thumbnail: getProductImage(p, categories),
   }));
 }
 
-export function generateGroundedReply(rawInput: string): AssistantReply {
+export interface AssistantCatalogInput {
+  products: Product[];
+  categories: ProductCategory[];
+  subcategories: ProductSubcategory[];
+}
+
+export function generateGroundedReply(
+  rawInput: string,
+  catalog?: AssistantCatalogInput
+): AssistantReply {
+  const activeProducts = catalog?.products ?? PRODUCTS;
+  const activeCategories = catalog?.categories ?? CATEGORIES;
+  const activeSubcategories = catalog?.subcategories ?? OTHERS_SUBCATEGORIES;
   const q = normalize(rawInput);
 
   if (!q) {
     return {
       title: "Namaste! Welcome to Ayurco Pharma B2B Desk",
-      text: "Ask me about any of our 350+ classical Ayurvedic formulations across 11 categories, product-specific MOQs (5 kg standard bulk, Swarna Yukta, Bahumulya, and 100-bottle packaging), or tap below to connect on WhatsApp.",
+      text: "Ask me about any of our 350+ classical Ayurvedic formulations across 11 categories, product-specific MOQs (1 kg standard bulk, Swarna Yukta, Bahumulya, and 100-bottle packaging), or tap below to connect on WhatsApp.",
       followUpChips: [
         "View Products",
         "Swarna Yukta",
@@ -61,7 +75,7 @@ export function generateGroundedReply(rawInput: string): AssistantReply {
   if (/^(hi|hello|hey|namaste|namaskar|good morning|good evening|hii+)$/.test(q)) {
     return {
       title: "Namaste! 🙏 Welcome to Ayurco Pharma B2B",
-      text: "How may we assist your clinic, pharmacy, or brand today? Standard bulk MOQ is 5 kg per formulation, with product-specific minimums for Swarna Yukta, Bahumulya, and bottle packaging.",
+      text: "How may we assist your clinic, pharmacy, or brand today? Standard bulk MOQ is 1 kg per formulation, with product-specific minimums for Swarna Yukta, Bahumulya, and bottle packaging.",
       highlights: [
         "11 Main Categories · 350+ Formulations · 30+ Years (Est. 1995)",
         "Swarna Yukta: 1,000 Tablets / 100 gm · Bahumulya: 10–500 gm",
@@ -83,7 +97,7 @@ export function generateGroundedReply(rawInput: string): AssistantReply {
     /\b(get consultation|consultation|consult|vaidya|doctor|advice|guidance)\b/.test(
       q
     ) &&
-    findMatchingProducts(q).length === 0
+    findMatchingProducts(q, activeProducts).length === 0
   ) {
     return {
       title: "Ayurvedic Consultation & Product Guidance",
@@ -110,14 +124,14 @@ export function generateGroundedReply(rawInput: string): AssistantReply {
       q
     )
   ) {
-    const matched = findMatchingProducts(q);
+    const matched = findMatchingProducts(q, activeProducts);
     const firstMatch = matched[0];
     return {
       title: firstMatch
         ? `${firstMatch.name} · Qualified Guidance Recommended`
         : "Qualified Guidance Recommended",
       text: "Ayurco Pharma does not provide medical diagnoses, treatment claims, or dosage prescriptions online. Please consult a qualified Ayurvedic Vaidya or physician, or message our Hathras desk on WhatsApp for verified packaging and product details.",
-      matchedProducts: attachThumbnails(matched.slice(0, 3)),
+      matchedProducts: attachThumbnails(matched.slice(0, 3), activeCategories),
       followUpChips: ["View Products", "Get Consultation"],
       whatsappLabel: firstMatch
         ? `Enquire about ${firstMatch.name} on WhatsApp`
@@ -138,7 +152,7 @@ export function generateGroundedReply(rawInput: string): AssistantReply {
       q
     )
   ) {
-    const matched = findMatchingProducts(q);
+    const matched = findMatchingProducts(q, activeProducts);
     const isBulk = /\b(bulk|wholesale|institutional)\b/.test(q);
     const isDist = /\b(distribut|dealer|franchise)\b/.test(q);
     const firstMatch = matched[0];
@@ -148,7 +162,7 @@ export function generateGroundedReply(rawInput: string): AssistantReply {
       return {
         title: `B2B Bulk Quote · ${firstMatch.name}`,
         text: `Wholesale pricing and batch availability for ${firstMatch.name} (${firstMatch.categoryName}) are shared directly from our Hathras factory. ${firstMatch.moqLabel}.`,
-        matchedProducts: attachThumbnails(matched.slice(0, 3)),
+        matchedProducts: attachThumbnails(matched.slice(0, 3), activeCategories),
         whatsappLabel: `Get Quote for ${firstMatch.name} (${formatMoqUnitValue(primaryMoq.minQty, primaryMoq.unit)}+ )`,
         whatsappUrl: buildWhatsAppUrl({
           topic: isBulk ? "bulk" : "pricing",
@@ -163,9 +177,9 @@ export function generateGroundedReply(rawInput: string): AssistantReply {
       title: isDist
         ? "Distributorship & Institutional Supply"
         : isBulk
-          ? "B2B Bulk Orders (MOQ 5 kg+ · No Limit)"
+          ? "B2B Bulk Orders (MOQ 1 kg+ · No Limit)"
           : "Wholesale Rate Card & Availability Desk",
-      text: `We offer direct-factory B2B rates starting at 5 kg minimum order per product with unlimited bulk tonnage capacity. For ${
+      text: `We offer direct-factory B2B rates starting at 1 kg minimum order per product with unlimited bulk tonnage capacity. For ${
         isDist
           ? "distributorship or hospital supply terms"
           : isBulk
@@ -173,14 +187,14 @@ export function generateGroundedReply(rawInput: string): AssistantReply {
             : "current wholesale rate cards and batch availability"
       }, connect directly on WhatsApp at ${COMPANY_INFO.primaryPhone}.`,
       highlights: [
-        "MOQ: 5 kg minimum · No maximum order limit",
+        "MOQ: 1 kg minimum · No maximum order limit",
         `B2B WhatsApp Desk: ${COMPANY_INFO.primaryPhone}`,
         `Email: ${COMPANY_INFO.email}`,
       ],
       whatsappLabel: isDist
         ? "Distributorship Enquiry on WhatsApp"
         : isBulk
-          ? "Bulk Order Quote (5 kg+) on WhatsApp"
+          ? "Bulk Order Quote (1 kg+) on WhatsApp"
           : "Request Wholesale Rates on WhatsApp",
       whatsappUrl: buildWhatsAppUrl({
         topic: isDist ? "distributorship" : isBulk ? "bulk" : "pricing",
@@ -190,10 +204,10 @@ export function generateGroundedReply(rawInput: string): AssistantReply {
   }
 
   // 4. Specific Product Match — structured like previous chatbot (Category + Hindi name + Classical description + WhatsApp Enquiry)
-  const matchedProducts = findMatchingProducts(q);
+  const matchedProducts = findMatchingProducts(q, activeProducts);
   if (matchedProducts.length > 0) {
     const top = matchedProducts[0];
-    const catObj = getCategoryBySlug(top.category);
+    const catObj = activeCategories.find((c) => c.slug === top.category);
     const catLabel = top.subcategoryName
       ? `${top.categoryName} (${catObj?.hindiName ?? ""}) → ${top.subcategoryName}`
       : `${top.categoryName} (${catObj?.hindiName ?? ""})`;
@@ -209,7 +223,7 @@ export function generateGroundedReply(rawInput: string): AssistantReply {
           ? "Bottle Packaging MOQ: 100 Bottles (30 / 60 Tablets Bottle)"
           : "Bulk dispatch in moisture-sealed packs / HDPE jars",
       ],
-      matchedProducts: attachThumbnails(matchedProducts.slice(0, 4)),
+      matchedProducts: attachThumbnails(matchedProducts.slice(0, 4), activeCategories),
       followUpChips: [
         `Explore ${top.categoryName}`,
         "Bulk & Pricing",
@@ -237,9 +251,9 @@ export function generateGroundedReply(rawInput: string): AssistantReply {
     q === "products"
   ) {
     return {
-      title: `Ayurco Pharma · ${CATEGORIES.length} Main Categories (350+ Products)`,
-      text: `Explore our authentic Shastrokt Ayurvedic catalogue across ${CATEGORIES.length} independent main categories:`,
-      highlights: CATEGORIES.map(
+      title: `Ayurco Pharma · ${activeCategories.length} Main Categories (350+ Products)`,
+      text: `Explore our authentic Shastrokt Ayurvedic catalogue across ${activeCategories.length} independent main categories:`,
+      highlights: activeCategories.map(
         (c) => `${c.name} (${c.hindiName}) — ${c.count} items · ${c.moqSummary}`
       ),
       followUpChips: [
@@ -257,11 +271,11 @@ export function generateGroundedReply(rawInput: string): AssistantReply {
 
   // 6. Gold / Swarna Yukta Range
   if (/\b(gold|swarna|swarnyukt)\b/.test(q)) {
-    const goldItems = PRODUCTS.filter((p) => p.category === "swarna-yukta");
+    const goldItems = activeProducts.filter((p) => p.category === "swarna-yukta");
     return {
       title: "Swarna Yukta · MOQ 1,000 Tablets / 100 gm Bulk",
       text: `Ayurco Pharma prepares ${goldItems.length} gold-enriched Swarna Yukta formulations (minimum 1,000 tablets per order or 100 gm bulk; bottle packaging MOQ: 100 bottles):`,
-      matchedProducts: attachThumbnails(goldItems.slice(0, 4)),
+      matchedProducts: attachThumbnails(goldItems.slice(0, 4), activeCategories),
       followUpChips: [
         "Rasraj Ras",
         "Vasant Kusumakar Ras",
@@ -282,14 +296,14 @@ export function generateGroundedReply(rawInput: string): AssistantReply {
 
   // 6a. Bahumulya Range
   if (/\b(bahumulya|precious|gem|moti|diamond|panna|pukhraj|nilmadi|gomed)\b/.test(q)) {
-    const bahumulyaItems = PRODUCTS.filter((p) => p.category === "bahumulya");
+    const bahumulyaItems = activeProducts.filter((p) => p.category === "bahumulya");
     return {
       title: "Bahumulya · Product-Wise Gram MOQs",
       text: "Each precious Bahumulya Bhasma carries its own minimum order quantity:",
       highlights: bahumulyaItems.map(
         (p) => `${p.name} — ${p.moqLabel}`
       ),
-      matchedProducts: attachThumbnails(bahumulyaItems.slice(0, 4)),
+      matchedProducts: attachThumbnails(bahumulyaItems.slice(0, 4), activeCategories),
       pageLink: {
         label: "Explore Bahumulya Category",
         href: "/products?category=bahumulya",
@@ -421,17 +435,17 @@ export function generateGroundedReply(rawInput: string): AssistantReply {
   }
 
   // 11. Category or Subcategory Match
-  const matchedCat = CATEGORIES.find((c) => {
+  const matchedCat = activeCategories.find((c) => {
     const catKey = normalize(c.name);
     return q.includes(catKey) || (c.slug === "vati-gutika" && q.includes("vati"));
   });
 
   if (matchedCat) {
-    const catItems = PRODUCTS.filter((p) => p.category === matchedCat.slug);
+    const catItems = activeProducts.filter((p) => p.category === matchedCat.slug);
     return {
       title: `${matchedCat.name} (${matchedCat.hindiName}) · ${matchedCat.count} Formulations`,
       text: `${matchedCat.description} Available formulations include:`,
-      matchedProducts: attachThumbnails(catItems.slice(0, 4)),
+      matchedProducts: attachThumbnails(catItems.slice(0, 4), activeCategories),
       followUpChips: catItems.slice(0, 3).map((p) => p.name),
       pageLink: {
         label: `View All ${matchedCat.count} ${matchedCat.name}`,
@@ -445,15 +459,15 @@ export function generateGroundedReply(rawInput: string): AssistantReply {
     };
   }
 
-  const matchedSub = OTHERS_SUBCATEGORIES.find((s) =>
+  const matchedSub = activeSubcategories.find((s) =>
     q.includes(normalize(s.name).split(" ")[0])
   );
   if (matchedSub) {
-    const subItems = PRODUCTS.filter((p) => p.subcategory === matchedSub.slug);
+    const subItems = activeProducts.filter((p) => p.subcategory === matchedSub.slug);
     return {
       title: `${matchedSub.name} (${matchedSub.hindiName})`,
       text: `${matchedSub.description} Includes ${subItems.length} classical formulations:`,
-      matchedProducts: attachThumbnails(subItems.slice(0, 4)),
+      matchedProducts: attachThumbnails(subItems.slice(0, 4), activeCategories),
       pageLink: {
         label: `View ${matchedSub.name}`,
         href: `/products?category=others&subcategory=${matchedSub.slug}`,
@@ -466,7 +480,7 @@ export function generateGroundedReply(rawInput: string): AssistantReply {
   // 12. Helpful fallback
   return {
     title: "Explore Ayurco Pharma",
-    text: `I can share verified details on our 350+ Ayurvedic formulations across ${CATEGORIES.length} independent categories, product-specific MOQs, bottle packaging rules, and contact details. Tap a quick option below or type any product name:`,
+    text: `I can share verified details on our 350+ Ayurvedic formulations across ${activeCategories.length} independent categories, product-specific MOQs, bottle packaging rules, and contact details. Tap a quick option below or type any product name:`,
     followUpChips: [
       "View Products",
       "Swarna Yukta",
@@ -479,13 +493,16 @@ export function generateGroundedReply(rawInput: string): AssistantReply {
   };
 }
 
-function findMatchingProducts(normalizedQuery: string): Product[] {
+function findMatchingProducts(
+  normalizedQuery: string,
+  productsList: Product[]
+): Product[] {
   const words = normalizedQuery
     .split(/\s+/)
     .filter((w) => w.length >= 3 && !STOP_WORDS.has(w));
   if (words.length === 0) return [];
 
-  const scored = PRODUCTS.map((product) => {
+  const scored = productsList.map((product) => {
     const nameLower = normalize(
       `${product.name} ${(product.aliases ?? []).join(" ")}`
     );

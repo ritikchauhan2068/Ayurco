@@ -1,10 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { CatalogProvider } from "@/components/CatalogProvider";
 import { FloatingActionDock } from "@/components/FloatingActionDock";
 import { Footer } from "@/components/Footer";
 import { MotionProvider } from "@/components/MotionProvider";
 import { Navbar } from "@/components/Navbar";
+import PublicChrome from "@/components/PublicChrome";
 import { WelcomeLoader } from "@/components/WelcomeLoader";
+import { getPublicCatalog } from "@/lib/catalog";
 import {
   B2B_CORE_KEYWORDS,
   SITE_URL,
@@ -22,11 +25,11 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
     default:
-      "Ayurco Pharma | B2B Bulk Ayurvedic Manufacturer & Wholesale Supplier (MOQ 5 kg+)",
+      "Ayurco Pharma | B2B Bulk Ayurvedic Manufacturer & Wholesale Supplier (MOQ 1 kg+)",
     template: "%s",
   },
   description:
-    "Direct B2B manufacturer & wholesale supplier of 350+ classical Shastrokt Ayurvedic formulations in Hathras (30+ years since 1995) across 11 main categories including Bhasma, Vati-Gutika, Guggul, Parpati, Churna, Kupipakva, Loh / Mandur, Ras - Rasayan, Bahumulya, and Swarna Yukta. Standard bulk MOQ 5 kg, product-specific MOQs & 100-bottle packaging.",
+    "Direct B2B manufacturer & wholesale supplier of 350+ classical Shastrokt Ayurvedic formulations in Hathras (30+ years since 1995) across 11 main categories including Bhasma, Vati-Gutika, Guggul, Parpati, Churna, Kupipakva, Loh / Mandur, Ras - Rasayan, Bahumulya, and Swarna Yukta. Standard bulk MOQ 1 kg, product-specific MOQs & 100-bottle packaging.",
   keywords: B2B_CORE_KEYWORDS,
   alternates: {
     canonical: "/",
@@ -47,9 +50,9 @@ export const metadata: Metadata = {
     url: SITE_URL,
     siteName: "Ayurco Pharma",
     title:
-      "Ayurco Pharma | B2B Bulk Ayurvedic Manufacturer & Wholesale (MOQ 5 kg+)",
+      "Ayurco Pharma | B2B Bulk Ayurvedic Manufacturer & Wholesale (MOQ 1 kg+)",
     description:
-      "Wholesale & third-party contract supply of 350+ classical Ayurvedic formulations (30+ years legacy). Standard bulk MOQ 5 kg with product-specific MOQs.",
+      "Wholesale & third-party contract supply of 350+ classical Ayurvedic formulations (30+ years legacy). Standard bulk MOQ 1 kg with product-specific MOQs.",
     images: [
       {
         url: "/images/brand/background-scene.webp",
@@ -61,15 +64,16 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Ayurco Pharma | B2B Bulk Ayurveda (MOQ 5 kg+ · No Limit)",
+    title: "Ayurco Pharma | B2B Bulk Ayurveda (MOQ 1 kg+ · No Limit)",
     description:
       "350+ classical Ayurvedic formulations for wholesale, hospital pharmacies, and contract manufacturing (30+ years since 1995).",
     images: ["/images/brand/background-scene.webp"],
   },
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
-  const structuredData = buildOrganizationAndWebsiteJsonLd();
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const catalog = await getPublicCatalog();
+  const structuredData = buildOrganizationAndWebsiteJsonLd(catalog);
 
   return (
     <html lang="en">
@@ -99,13 +103,19 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         />
 
         <MotionProvider>
-          <WelcomeLoader />
-          <Navbar />
-          <main id="main-content" className="flex-1">
-            {children}
-          </main>
-          <Footer />
-          <FloatingActionDock />
+          <CatalogProvider catalog={catalog}>
+            <PublicChrome>
+              <WelcomeLoader />
+              <Navbar />
+            </PublicChrome>
+            <main id="main-content" className="flex-1">
+              {children}
+            </main>
+            <PublicChrome>
+              <Footer />
+              <FloatingActionDock />
+            </PublicChrome>
+          </CatalogProvider>
         </MotionProvider>
       </body>
     </html>

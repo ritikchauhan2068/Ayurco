@@ -12,16 +12,16 @@ import {
 } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { COMPANY_INFO, buildWhatsAppUrl } from "@/data/company";
+import { useCatalog } from "@/components/CatalogProvider";
 import {
   BOTTLE_PACKAGING_MOQ,
-  PRODUCTS,
   formatMoqUnitValue,
   getPrimaryMoq,
   matchesProductSearch,
 } from "@/data/products";
 
 const ENQUIRY_TOPICS = [
-  "Bulk Order (Standard 5 kg+)",
+  "Bulk Order (Standard 1 kg+)",
   "Swarna Yukta Order (1,000 Tablets / 100 gm Min)",
   "Bahumulya Order (Product-wise gm MOQ)",
   "Bottle Packaging Order (30 / 60 Tab Bottle — 100 Min)",
@@ -32,13 +32,14 @@ const ENQUIRY_TOPICS = [
 type ContactUnit = "kg" | "gm" | "tablets" | "bottles";
 
 const UNIT_MIN_MAP: Record<ContactUnit, { min: number; label: string }> = {
-  kg: { min: 5, label: "kg (Min 5 kg)" },
+  kg: { min: 1, label: "kg (Min 1 kg)" },
   gm: { min: 10, label: "gm (Min 10–500 gm by product)" },
   tablets: { min: 1000, label: "tablets (Min 1,000 tablets)" },
   bottles: { min: BOTTLE_PACKAGING_MOQ, label: "bottles (Min 100 bottles)" },
 };
 
 export function ContactSection() {
+  const { products: PRODUCTS } = useCatalog();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
@@ -93,7 +94,7 @@ export function ContactSection() {
         const primary = getPrimaryMoq(matched);
         if (matched.category === "bahumulya" && quantityUnit !== "gm") {
           setErrorMsg(
-            `${matched.name} is a Bahumulya precious Bhasma and must be ordered in gm with a minimum of ${formatMoqUnitValue(primary.minQty, primary.unit)} (no 5 kg bulk minimum).`
+            `${matched.name} is a Bahumulya precious Bhasma and must be ordered in gm with a minimum of ${formatMoqUnitValue(primary.minQty, primary.unit)} (no 1 kg bulk minimum).`
           );
           return;
         }
@@ -171,13 +172,13 @@ export function ContactSection() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl space-y-4">
             <span className="inline-block rounded-full border border-gold-400/35 bg-forest-900/80 px-4 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-gold-300">
-              B2B Trade &amp; Bulk Supply Desk · MOQ 5 kg+
+              B2B Trade &amp; Bulk Supply Desk · MOQ 1 kg+
             </span>
             <h1 className="font-serif text-4xl font-semibold text-ivory-50 sm:text-5xl">
               Connect With Our B2B Wholesale Desk
             </h1>
             <p className="text-sm leading-relaxed text-ivory-200/85 sm:text-base">
-              Request wholesale rate sheets, 5 kg+ trial bulk orders, multi-ton
+              Request wholesale rate sheets, 1 kg+ trial bulk orders, multi-ton
               commercial manufacturing, or institutional hospital supply directly
               from our Hathras facility.
             </p>

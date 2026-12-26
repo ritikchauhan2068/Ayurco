@@ -12,8 +12,10 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { buildWhatsAppUrl } from "@/data/company";
+import { useCatalog } from "@/components/CatalogProvider";
 import {
   BOTTLE_PACKAGING_MOQ,
+  type PackagingOption,
   type Product,
   formatMoqUnitValue,
   getProductImage,
@@ -26,12 +28,13 @@ interface ProductDetailModalProps {
 
 type OrderMode =
   | { kind: "moq"; optionId: string }
-  | { kind: "bottle"; packagingId: "bottle-30" | "bottle-60" };
+  | { kind: "bottle"; packagingId: PackagingOption["id"] };
 
 export function ProductDetailModal({
   product,
   onClose,
 }: ProductDetailModalProps) {
+  const { categories } = useCatalog();
   const [showSecondary, setShowSecondary] = useState(false);
   const [orderMode, setOrderMode] = useState<OrderMode>({
     kind: "moq",
@@ -111,7 +114,7 @@ export function ProductDetailModal({
           : `Minimum order quantity for ${product.name} (${activeConfig.label}) is ${formatMoqUnitValue(activeConfig.minQty, activeConfig.unit)}. Please enter ${activeConfig.minQty.toLocaleString("en-IN")} or more.`
         : null;
 
-  const primarySrc = getProductImage(product);
+  const primarySrc = getProductImage(product, categories);
   const activeSrc =
     showSecondary && product.secondaryImage
       ? product.secondaryImage
@@ -124,7 +127,7 @@ export function ProductDetailModal({
     setQuantityInput(String(next.minQty));
   };
 
-  const handleSelectBottleOption = (packagingId: "bottle-30" | "bottle-60") => {
+  const handleSelectBottleOption = (packagingId: PackagingOption["id"]) => {
     const pack = product.bottlePackaging?.find((p) => p.id === packagingId);
     if (!pack) return;
     setOrderMode({ kind: "bottle", packagingId });
@@ -208,7 +211,9 @@ export function ProductDetailModal({
                       : "bg-ivory-50/90 text-forest-900"
                   }`}
                 >
-                  Swarnyukt Edition
+                  {product.id === "rasraj-ras"
+                    ? "Swarnyukt Edition"
+                    : "Primary View"}
                 </button>
                 <button
                   type="button"
@@ -258,6 +263,14 @@ export function ProductDetailModal({
                 {product.verifiedNote}
               </p>
 
+              {product.description &&
+                product.description.trim() !== "" &&
+                product.description.trim() !== product.verifiedNote.trim() && (
+                  <p className="text-sm leading-relaxed text-ink-600">
+                    {product.description}
+                  </p>
+                )}
+
               {/* Product-Specific MOQ Summary Box */}
               <div className="space-y-2 rounded-2xl border border-forest-800/12 bg-ivory-100/80 p-4 text-xs text-ink-700">
                 <div className="flex items-start gap-2">
@@ -284,7 +297,7 @@ export function ProductDetailModal({
                           Bottle Packaging MOQ:
                         </strong>{" "}
                         {BOTTLE_PACKAGING_MOQ} Bottles minimum (30 Tablets Bottle
-                        or 60 Tablets Bottle)
+                        or 60 Tablets Bottle · 40–80 tablets/bottle*, *Conditions apply)
                       </p>
                     )}
                     {product.packSize && (

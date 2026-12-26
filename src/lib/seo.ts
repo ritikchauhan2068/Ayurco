@@ -5,6 +5,7 @@ import {
   PRODUCTS,
   getPrimaryMoq,
 } from "@/data/products";
+import type { PublicCatalogData } from "@/lib/catalog-mappers";
 
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ??
@@ -16,7 +17,7 @@ export const B2B_CORE_KEYWORDS: string[] = [
   "B2B Ayurvedic manufacturer India",
   "bulk Ayurvedic medicine supplier",
   "wholesale Ayurvedic formulations",
-  "Ayurvedic products 5 kg MOQ",
+  "Ayurvedic products 1 kg MOQ",
   "bulk Ayurvedic supplier no maximum limit",
   "Ayurvedic contract manufacturing Hathras",
   "third party Ayurvedic manufacturing India",
@@ -26,7 +27,7 @@ export const B2B_CORE_KEYWORDS: string[] = [
   "Vati Gutika wholesale bulk",
   "Guggul tablets bulk supplier",
   "Parpati bulk manufacturer",
-  "Churna bulk powder supplier 5 kg",
+  "Churna bulk powder supplier 1 kg",
   "Kupipakva Rasayan wholesale",
   "Swarna Yukta bulk supplier",
   "Bahumulya Bhasma wholesale",
@@ -67,7 +68,16 @@ function getUnitCode(unit: string): string {
   }
 }
 
-export function buildOrganizationAndWebsiteJsonLd() {
+function resolveAbsoluteImageUrl(src?: string): string {
+  if (!src) return `${SITE_URL}/images/brand/background-scene.webp`;
+  if (src.startsWith("http://") || src.startsWith("https://")) return src;
+  return `${SITE_URL}${src.startsWith("/") ? src : `/${src}`}`;
+}
+
+export function buildOrganizationAndWebsiteJsonLd(catalog?: PublicCatalogData) {
+  const categories = catalog?.categories ?? CATEGORIES;
+  const subcategories = catalog?.subcategories ?? OTHERS_SUBCATEGORIES;
+
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -107,8 +117,8 @@ export function buildOrganizationAndWebsiteJsonLd() {
           availableLanguage: ["English", "Hindi"],
         },
         knowsAbout: [
-          ...CATEGORIES.map((c) => `${c.name} (${c.hindiName})`),
-          ...OTHERS_SUBCATEGORIES.map((s) => s.name),
+          ...categories.map((c) => `${c.name} (${c.hindiName})`),
+          ...subcategories.map((s) => s.name),
           "Bulk Ayurvedic Supply & Product-Specific MOQs",
           "Bottle Packaging (30 / 60 Tablets Bottle, MOQ 100 Bottles)",
           "Contract & Private Label Manufacturing",
@@ -136,8 +146,9 @@ export function buildOrganizationAndWebsiteJsonLd() {
   };
 }
 
-export function buildHomeB2BJsonLd() {
-  const featuredB2BProducts = PRODUCTS.filter((p) => p.featured || p.image);
+export function buildHomeB2BJsonLd(catalog?: PublicCatalogData) {
+  const products = catalog?.products ?? PRODUCTS;
+  const featuredB2BProducts = products.filter((p) => p.featured || p.image);
 
   return {
     "@context": "https://schema.org",
@@ -158,7 +169,7 @@ export function buildHomeB2BJsonLd() {
               name: product.name,
               category: product.subcategoryName ?? product.categoryName,
               description: `${product.name} bulk B2B supply (${product.categoryName}). ${product.moqLabel}. ${product.verifiedNote}`,
-              image: `${SITE_URL}${product.image ?? "/images/brand/background-scene.webp"}`,
+              image: resolveAbsoluteImageUrl(product.image),
               url: `${SITE_URL}/products/?q=${encodeURIComponent(product.name)}`,
               brand: {
                 "@type": "Brand",
@@ -192,7 +203,7 @@ export function buildHomeB2BJsonLd() {
             name: "What are the minimum order quantities (MOQs) at Ayurco Pharma?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "Standard bulk categories start at 5 kg minimum with no upper limit. Swarna Yukta formulations require a minimum of 1,000 tablets or 100 gm bulk per order. Bahumulya Bhasma products carry individual MOQs: Swarna Bhasma (10 gm), Rajat Bhasma (100 gm), Gomed Madi / Nilmadi / Panna / Pukhraj Bhasma (250 gm), and Mukta Bhasma (500 gm).",
+              text: "Standard bulk categories start at 1 kg minimum with no upper limit. Swarna Yukta formulations require a minimum of 1,000 tablets or 100 gm bulk per order. Bahumulya Bhasma products carry individual MOQs: Swarna Bhasma (10 gm), Rajat Bhasma (100 gm), Gomed Madi / Nilmadi / Panna / Pukhraj Bhasma (250 gm), and Mukta Bhasma (500 gm).",
             },
           },
           {
@@ -217,15 +228,16 @@ export function buildHomeB2BJsonLd() {
   };
 }
 
-export function buildProductsCatalogJsonLd() {
+export function buildProductsCatalogJsonLd(catalog?: PublicCatalogData) {
+  const products = catalog?.products ?? PRODUCTS;
   return {
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: "Ayurco Pharma Complete B2B Ayurvedic Bulk Catalogue (11 Categories)",
     description:
       "Full wholesale B2B directory of Ayurco Pharma classical Ayurvedic formulations across 11 main categories with product-specific MOQs and bottle packaging rules.",
-    numberOfItems: PRODUCTS.length,
-    itemListElement: PRODUCTS.map((product, idx) => {
+    numberOfItems: products.length,
+    itemListElement: products.map((product, idx) => {
       const primaryMoq = getPrimaryMoq(product);
       return {
         "@type": "ListItem",
@@ -236,6 +248,7 @@ export function buildProductsCatalogJsonLd() {
           sku: product.id,
           category: product.subcategoryName ?? product.categoryName,
           description: `${product.name} wholesale bulk supply by Ayurco Pharma. ${product.moqLabel}. ${product.verifiedNote}`,
+          image: resolveAbsoluteImageUrl(product.image),
           url: `${SITE_URL}/products/?q=${encodeURIComponent(product.name)}`,
           brand: {
             "@type": "Brand",

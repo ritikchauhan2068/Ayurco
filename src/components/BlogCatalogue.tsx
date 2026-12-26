@@ -14,7 +14,8 @@ import {
   X,
 } from "lucide-react";
 import { useMemo, useState } from "react";
-import { BLOG_ARTICLES, BLOG_CATEGORIES } from "@/data/blog";
+import { useCatalog } from "@/components/CatalogProvider";
+import { BLOG_CATEGORIES } from "@/data/blog";
 
 const KNOWLEDGE_PILLARS = [
   {
@@ -44,6 +45,7 @@ const KNOWLEDGE_PILLARS = [
 ] as const;
 
 export function BlogCatalogue() {
+  const { blogs: BLOG_ARTICLES } = useCatalog();
   const [activeCategory, setActiveCategory] = useState<string>("All Articles");
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -59,7 +61,7 @@ export function BlogCatalogue() {
         `${article.title} ${article.subtitle} ${article.summary} ${article.category} ${article.keyTakeaways.join(" ")}`.toLowerCase();
       return hay.includes(q);
     });
-  }, [activeCategory, searchQuery]);
+  }, [BLOG_ARTICLES, activeCategory, searchQuery]);
 
   const showFeatured =
     activeCategory === "All Articles" && searchQuery.trim() === "";

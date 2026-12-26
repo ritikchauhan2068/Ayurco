@@ -26,15 +26,13 @@ import {
   COMPANY_INFO,
   DOSHAS,
   FOUNDER,
-  TESTIMONIALS,
   WHY_CHOOSE_ITEMS,
   buildWhatsAppUrl,
 } from "@/data/company";
+import { useCatalog } from "@/components/CatalogProvider";
 import {
   BOTTLE_PACKAGING_MOQ,
   BOTTLE_PACKAGING_OPTIONS,
-  CATEGORIES,
-  PRODUCTS,
   type CategorySlug,
   type Product,
   formatMoqUnitValue,
@@ -42,7 +40,7 @@ import {
 } from "@/data/products";
 
 const MARQUEE_LABELS = [
-  "MOQ 5 kg Standard Bulk",
+  "MOQ 1 kg Standard Bulk",
   "Swarna Yukta: 1,000 Tab / 100 gm",
   "Bahumulya: 10–500 gm MOQ",
   "Bottle Pack MOQ: 100 Bottles",
@@ -57,8 +55,8 @@ const MARQUEE_LABELS = [
 const B2B_TRADE_SPECS = [
   {
     code: "01",
-    title: "5 kg Bulk MOQ",
-    detail: "Standard classical bulk starts at 5 kg per formulation with no upper limit.",
+    title: "1 kg Bulk MOQ",
+    detail: "Standard classical bulk starts at 1 kg per formulation with no upper limit.",
     Icon: Scale,
   },
   {
@@ -70,7 +68,8 @@ const B2B_TRADE_SPECS = [
   {
     code: "03",
     title: "100 Bottles Packaging MOQ",
-    detail: "30 Tablets Bottle & 60 Tablets Bottle packing available from 100 bottles min.",
+    detail:
+      "30 / 60-tablet bottles available (100 min). Bottle fill range: 40–80 tablets/bottle* (*Conditions apply).",
     Icon: PackageCheck,
   },
   {
@@ -98,6 +97,11 @@ const revealUp = {
 };
 
 export function HomeShowcase() {
+  const {
+    products: PRODUCTS,
+    categories: CATEGORIES,
+    reviews: TESTIMONIALS,
+  } = useCatalog();
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
   // Interactive B2B Bulk RFQ Builder state (product-specific MOQ aware)
@@ -115,7 +119,7 @@ export function HomeShowcase() {
   const filteredRfqProducts = useMemo(() => {
     if (rfqCategory === "all") return PRODUCTS;
     return PRODUCTS.filter((p) => p.category === rfqCategory);
-  }, [rfqCategory]);
+  }, [rfqCategory, PRODUCTS]);
 
   const activeProduct = useMemo(() => {
     return (
@@ -123,7 +127,7 @@ export function HomeShowcase() {
       filteredRfqProducts[0] ??
       PRODUCTS[0]
     );
-  }, [filteredRfqProducts, rfqProductId]);
+  }, [filteredRfqProducts, rfqProductId, PRODUCTS]);
 
   const hasNativeBottlePackaging = Boolean(
     activeProduct.bottlePackaging && activeProduct.bottlePackaging.length > 0
@@ -142,11 +146,15 @@ export function HomeShowcase() {
   }, [activeProduct]);
 
   const bottleChoices = useMemo(() => {
-    const source = hasNativeBottlePackaging
-      ? activeProduct.bottlePackaging!
-      : BOTTLE_PACKAGING_OPTIONS;
-    // Show 60 Tablets Bottle first, then 30 Tablets Bottle
-    const ordered = [...source].sort(
+    const mergedMap = new Map(
+      BOTTLE_PACKAGING_OPTIONS.map((opt) => [opt.id, opt])
+    );
+    if (hasNativeBottlePackaging) {
+      for (const opt of activeProduct.bottlePackaging!) {
+        mergedMap.set(opt.id, opt);
+      }
+    }
+    const ordered = Array.from(mergedMap.values()).sort(
       (a, b) => b.tabletsPerBottle - a.tabletsPerBottle
     );
     return ordered.map((pack) => ({
@@ -432,7 +440,7 @@ export function HomeShowcase() {
                 </h2>
                 <p className="mt-3 text-sm leading-relaxed text-ink-700 sm:text-base">
                   Configure your order across all {CATEGORIES.length} main
-                  categories. Standard bulk starts at 5 kg with no upper limit;
+                  categories. Standard bulk starts at 1 kg with no upper limit;
                   Swarna Yukta, Bahumulya, and bottle packaging follow dedicated
                   minimums validated automatically before enquiry.
                 </p>
@@ -444,7 +452,7 @@ export function HomeShowcase() {
                     Standard Bulk
                   </p>
                   <p className="mt-1 font-serif text-2xl font-bold text-forest-900 tabular-nums">
-                    5 kg+
+                    1 kg+
                   </p>
                   <p className="mt-0.5 text-[11px] text-ink-500">
                     No upper limit
@@ -458,7 +466,7 @@ export function HomeShowcase() {
                     {BOTTLE_PACKAGING_MOQ} Min
                   </p>
                   <p className="mt-0.5 text-[11px] text-ink-500">
-                    30 / 60 Tablets Bottle
+                    40–80 Tablets / Bottle* (*Conditions apply)
                   </p>
                 </div>
                 <div className="rounded-2xl border border-gold-500/35 bg-forest-950 p-4 text-ivory-50">
@@ -611,7 +619,7 @@ export function HomeShowcase() {
                               getPrimaryMoq(activeProduct).unit
                             )}
                           </strong>{" "}
-                          (no 5 kg bulk minimum applies).
+                          (no 1 kg bulk minimum applies).
                         </p>
                       </div>
                     ) : (
@@ -662,9 +670,12 @@ export function HomeShowcase() {
                         </div>
                         {activeChoice.isBottle && !hasNativeBottlePackaging && (
                           <p className="mt-2 text-[11px] text-ink-600">
-                            Bottle packing (30 / 60 tabs) is standard on tablet formulations — enquiry will be noted for custom packing review.
+                            Bottle packing (30 / 40 / 60 / 80 tabs) is standard on tablet formulations — enquiry will be noted for custom packing review.
                           </p>
                         )}
+                        <p className="mt-2 text-[10px] text-ink-500">
+                          *Conditions apply
+                        </p>
                       </div>
                     )}
 
@@ -986,28 +997,36 @@ export function HomeShowcase() {
           </div>
 
           <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2">
-            {TESTIMONIALS.map((review) => (
-              <Tilt3DCard key={review.author} maxTilt={5} className="rounded-2xl">
-                <figure className="flex h-full flex-col justify-between rounded-2xl border border-forest-800/12 bg-white p-6 shadow-sm sm:p-7">
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <div
-                        className="flex items-center gap-1 text-gold-500"
-                        aria-label="5 out of 5 stars"
-                      >
-                        {Array.from({ length: 5 }).map((_, i) => (
-                          <Star
-                            key={i}
-                            className="h-4 w-4 fill-current"
-                            aria-hidden="true"
-                          />
-                        ))}
+            {TESTIMONIALS.map((review) => {
+              const rating = Math.min(5, Math.max(1, review.rating ?? 5));
+              return (
+                <Tilt3DCard
+                  key={review.id ?? review.author}
+                  maxTilt={5}
+                  className="rounded-2xl"
+                >
+                  <figure className="flex h-full flex-col justify-between rounded-2xl border border-forest-800/12 bg-white p-6 shadow-sm sm:p-7">
+                    <div>
+                      <div className="flex items-center justify-between">
+                        <div
+                          className="flex items-center gap-1 text-gold-500"
+                          aria-label={`${rating} out of 5 stars`}
+                        >
+                          {Array.from({ length: 5 }).map((_, i) => (
+                            <Star
+                              key={i}
+                              className={`h-4 w-4 ${
+                                i < rating ? "fill-current" : "text-forest-800/15"
+                              }`}
+                              aria-hidden="true"
+                            />
+                          ))}
+                        </div>
+                        <Quote
+                          className="h-6 w-6 text-gold-400/50"
+                          aria-hidden="true"
+                        />
                       </div>
-                      <Quote
-                        className="h-6 w-6 text-gold-400/50"
-                        aria-hidden="true"
-                      />
-                    </div>
                     <blockquote className="mt-4 font-serif text-lg leading-relaxed text-forest-950">
                       &ldquo;{review.quote}&rdquo;
                     </blockquote>
@@ -1026,7 +1045,8 @@ export function HomeShowcase() {
                   </figcaption>
                 </figure>
               </Tilt3DCard>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>

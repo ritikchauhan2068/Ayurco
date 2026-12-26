@@ -6,14 +6,20 @@
     "dev": "next dev -p 3000 -H 0.0.0.0",
     "build": "NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 next build && node scripts/postbuild.mjs",
     "start": "HOSTNAME=0.0.0.0 node .next/standalone/server.js",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "migrate:supabase": "tsx scripts/migrate-products.ts",
+    "seed:sql": "tsx scripts/generate-seed-sql.ts"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.121.0",
     "framer-motion": "^12.0.0",
     "lucide-react": "^0.475.0",
     "next": "^15.2.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "tsx": "^4.23.16",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.0.0",

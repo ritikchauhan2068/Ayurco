@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { Eye, MessageCircle, Sparkles } from "lucide-react";
 import { buildWhatsAppUrl } from "@/data/company";
+import { useCatalog } from "@/components/CatalogProvider";
 import { type Product, getProductImage } from "@/data/products";
 
 interface ProductCardProps {
@@ -11,7 +12,8 @@ interface ProductCardProps {
 }
 
 export function ProductCard({ product, onViewDetails }: ProductCardProps) {
-  const imageSrc = getProductImage(product);
+  const { categories } = useCatalog();
+  const imageSrc = getProductImage(product, categories);
   const whatsappHref = buildWhatsAppUrl({
     topic: "product",
     productName: product.name,

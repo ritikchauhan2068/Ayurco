@@ -16,12 +16,10 @@ import { useEffect, useMemo, useState } from "react";
 import { ProductDetailModal } from "@/components/ProductDetailModal";
 import { Tilt3DCard } from "@/components/Tilt3DCard";
 import { buildWhatsAppUrl } from "@/data/company";
+import { useCatalog } from "@/components/CatalogProvider";
 import {
   BOTTLE_PACKAGING_MOQ,
-  CATEGORIES,
   LEGACY_SUBCATEGORY_REDIRECTS,
-  OTHERS_SUBCATEGORIES,
-  PRODUCTS,
   type CategorySlug,
   type Product,
   type SubcategorySlug,
@@ -31,6 +29,11 @@ import {
 } from "@/data/products";
 
 export function ProductsCatalogue() {
+  const {
+    products: PRODUCTS,
+    categories: CATEGORIES,
+    subcategories: OTHERS_SUBCATEGORIES,
+  } = useCatalog();
   const searchParams = useSearchParams();
   const router = useRouter();
 
@@ -88,7 +91,7 @@ export function ProductsCatalogue() {
         : null
     );
     setSearchQuery(searchParams.get("q") ?? "");
-  }, [searchParams, router]);
+  }, [searchParams, router, CATEGORIES, OTHERS_SUBCATEGORIES]);
 
   const selectCategory = (cat: CategorySlug | null) => {
     setSelectedCategory(cat);
@@ -133,6 +136,7 @@ export function ProductsCatalogue() {
       return true;
     });
   }, [
+    PRODUCTS,
     showCategoryGrid,
     showSubcategoryGrid,
     selectedCategory,
@@ -178,7 +182,7 @@ export function ProductsCatalogue() {
               </h1>
               <p className="text-sm leading-relaxed text-ivory-200/85 sm:text-base">
                 {currentSubObj
-                  ? `${currentSubObj.description} Available for B2B bulk supply starting at 5 kg with no maximum limit.`
+                  ? `${currentSubObj.description} Available for B2B bulk supply starting at 1 kg with no maximum limit.`
                   : currentCatObj
                     ? currentCatObj.description
                     : "Explore 350+ classical Shastrokt Ayurvedic formulations across 11 main categories with product-specific MOQs and bottle packaging options."}
@@ -316,7 +320,8 @@ export function ProductsCatalogue() {
                     Select any Swarna Yukta product below to choose between bulk
                     tablets (1,000 min), bulk weight (100 gm min), or bottle
                     packaging (30 Tablets / 60 Tablets Bottle —{" "}
-                    <strong>{BOTTLE_PACKAGING_MOQ} Bottles min</strong>).
+                    <strong>{BOTTLE_PACKAGING_MOQ} Bottles min</strong> · 40–80
+                    tablets/bottle*, *Conditions apply).
                   </p>
                 </div>
                 <div className="flex shrink-0 flex-wrap gap-2 text-xs font-semibold">
@@ -393,11 +398,11 @@ export function ProductsCatalogue() {
                     <strong className="text-forest-950">
                       Minimum {BOTTLE_PACKAGING_MOQ} Bottles
                     </strong>{" "}
-                    per option.
+                    per option (40–80 tablets/bottle*, *Conditions apply).
                   </span>
                 </div>
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-gold-600">
-                  Or 5 kg+ Bulk Supply
+                  Or 1 kg+ Bulk Supply
                 </span>
               </div>
             )}

@@ -74,7 +74,6 @@ export function CinematicHero() {
           src={HERO_POSTER_SRC}
           alt=""
           fill
-          priority
           sizes="100vw"
           className="object-cover opacity-25"
         />
@@ -120,20 +119,20 @@ export function CinematicHero() {
           <div className="max-w-xl space-y-5 rounded-3xl border border-forest-800/12 bg-ivory-50/95 p-5 shadow-xl sm:space-y-6 sm:p-8 md:max-w-[360px] md:space-y-2.5 md:rounded-2xl md:p-4 lg:max-w-[385px] lg:space-y-3 lg:p-5">
             <div className="inline-flex items-center gap-1.5 rounded-full border border-gold-500/40 bg-ivory-100 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-forest-900 md:px-2.5 md:py-1 md:text-[10px]">
               <Sparkles className="h-3 w-3 text-gold-600" aria-hidden="true" />
-              <span>B2B Bulk Ayurveda · MOQ 5 kg+</span>
+              <span>B2B Bulk Ayurveda · MOQ 1 kg+</span>
             </div>
 
             <h1 className="font-serif text-3xl font-semibold leading-[1.12] tracking-tight text-forest-950 sm:text-5xl md:text-2xl lg:text-[27px] text-balance">
               Bulk Shastrokt Ayurveda,{" "}
               <span className="text-botanical-600 italic font-normal">
-                From 5 kg to Unlimited Scale.
+                From 1 kg to Unlimited Scale.
               </span>
             </h1>
 
             <p className="text-sm leading-relaxed text-ink-700 sm:text-base md:text-xs lg:text-[13px] md:leading-snug">
               Direct factory B2B wholesale &amp; contract supply of 350+
               classical Ayurvedic formulations (30+ years since 1995). Minimum
-              order 5 kg bulk, with product-wise MOQs for Swarna Yukta &amp;
+              order 1 kg bulk, with product-wise MOQs for Swarna Yukta &amp;
               Bahumulya.
             </p>
 

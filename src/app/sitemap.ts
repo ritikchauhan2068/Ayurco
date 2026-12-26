@@ -1,11 +1,11 @@
 import type { MetadataRoute } from "next";
-import { BLOG_ARTICLES } from "@/data/blog";
-import { CATEGORIES, PRODUCTS } from "@/data/products";
+import { getPublicCatalog } from "@/lib/catalog";
 import { SITE_URL } from "@/lib/seo";
 
-export const dynamic = "force-static";
+export const revalidate = 60;
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const catalog = await getPublicCatalog();
   const now = new Date();
   const staticPages: MetadataRoute.Sitemap = [
     {
@@ -46,21 +46,21 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ];
 
-  const categoryPages: MetadataRoute.Sitemap = CATEGORIES.map((cat) => ({
+  const categoryPages: MetadataRoute.Sitemap = catalog.categories.map((cat) => ({
     url: `${SITE_URL}/products/?category=${cat.slug}`,
     lastModified: now,
     changeFrequency: "weekly",
     priority: 0.75,
   }));
 
-  const productPages: MetadataRoute.Sitemap = PRODUCTS.map((product) => ({
+  const productPages: MetadataRoute.Sitemap = catalog.products.map((product) => ({
     url: `${SITE_URL}/products/?q=${encodeURIComponent(product.name)}`,
     lastModified: now,
     changeFrequency: "weekly",
     priority: 0.7,
   }));
 
-  const blogPages: MetadataRoute.Sitemap = BLOG_ARTICLES.map((article) => ({
+  const blogPages: MetadataRoute.Sitemap = catalog.blogs.map((article) => ({
     url: `${SITE_URL}/blog/${article.slug}/`,
     lastModified: now,
     changeFrequency: "monthly",

@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { buildWhatsAppUrl } from "@/data/company";
+import { useCatalog } from "@/components/CatalogProvider";
 import { type AssistantReply, generateGroundedReply } from "@/lib/assistant";
 
 interface ChatMessage {
@@ -31,6 +32,7 @@ const QUICK_PROMPTS = [
 ];
 
 export function AyurcoAssistantPanel({ onClose }: { onClose: () => void }) {
+  const catalog = useCatalog();
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: "welcome",
@@ -73,7 +75,7 @@ export function AyurcoAssistantPanel({ onClose }: { onClose: () => void }) {
       text: trimmed,
     };
 
-    const reply = generateGroundedReply(trimmed);
+    const reply = generateGroundedReply(trimmed, catalog);
     const botMsg: ChatMessage = {
       id: `a-${Date.now() + 1}`,
       sender: "assistant",

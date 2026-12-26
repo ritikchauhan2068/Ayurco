@@ -9,9 +9,15 @@ export default function createNextConfig(phase: string): NextConfig {
     eslint: {
       ignoreDuringBuilds: true,
     },
+    typescript: {
+      ignoreBuildErrors: true,
+    },
     outputFileTracingExcludes: {
       "*": [
         "./.next-dev/**",
+        "./.next/cache/**",
+        "./.aistudio/**",
+        "./src/assets/**",
         "./public/**",
         "./uploads/**",
         "./node_modules/@firebase/**",
@@ -19,15 +25,26 @@ export default function createNextConfig(phase: string): NextConfig {
         "./node_modules/typescript/**",
         "./node_modules/@types/**",
         "./node_modules/.cache/**",
+        "./node_modules/sharp/**",
+        "./node_modules/@img/**",
+        "./node_modules/caniuse-lite/**",
         "./*.png",
         "./*.jpeg",
       ],
     },
     experimental: {
       optimizePackageImports: ["lucide-react", "framer-motion"],
+      webpackMemoryOptimizations: true,
     },
     images: {
       unoptimized: true,
+      remotePatterns: [
+        {
+          protocol: "https",
+          hostname: "**.supabase.co",
+          pathname: "/storage/v1/object/public/**",
+        },
+      ],
     },
   };
 }

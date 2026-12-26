@@ -6,12 +6,17 @@ import { BLOG_ARTICLES, type BlogArticle } from "@/data/blog";
 
 interface BlogArticleViewProps {
   article: BlogArticle;
+  allArticles?: BlogArticle[];
 }
 
-export function BlogArticleView({ article }: BlogArticleViewProps) {
-  const relatedArticles = BLOG_ARTICLES.filter(
-    (item) => item.slug !== article.slug
-  ).slice(0, 2);
+export function BlogArticleView({
+  article,
+  allArticles,
+}: BlogArticleViewProps) {
+  const sourceArticles = allArticles ?? BLOG_ARTICLES;
+  const relatedArticles = sourceArticles
+    .filter((item) => item.slug !== article.slug)
+    .slice(0, 2);
 
   return (
     <article className="bg-ivory-linen pt-28 pb-20 sm:pt-32">
